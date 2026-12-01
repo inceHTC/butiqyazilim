@@ -355,7 +355,7 @@ export default function Projects() {
                         >
                           <ArrowUpRight
                             size={12}
-                            className="text-secondary group-hover:text-white transition-colors duration-200"
+                            className="text-secondary group-hover:text-on-highlight transition-colors duration-200"
                           />
                         </div>
                       </div>

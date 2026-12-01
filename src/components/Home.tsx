@@ -1,6 +1,5 @@
 import { lazy, Suspense } from 'react';
 import Hero from './Hero';
-import ParallaxImage from './ParallaxImage';
 import { useSEO } from '../hooks/useSEO';
 
 const Services = lazy(() => import('./Services'));
@@ -41,16 +40,6 @@ export default function Home() {
           <Services />
         </Suspense>
       </div>
-
-      {/* 3 — Parallax görseli #1 */}
-      <ParallaxImage
-        image="/sanat.png"
-        label="Tasarım Felsefemiz"
-        title="Estetik ile işlevsellik arasındaki hassas denge"
-        subtitle="Her piksel bir amaca hizmet eder. Her satır kod bir değer taşır."
-        ctaHref="#surec"
-        height="65vh"
-      />
 
       {/* 4 — Süreç (koyu) */}
       <Suspense fallback={<Placeholder />}>

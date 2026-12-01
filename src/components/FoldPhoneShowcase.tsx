@@ -329,7 +329,7 @@ function CoverScreen({
           position: 'absolute',
           inset: 0,
           background:
-            'radial-gradient(120% 70% at 50% 0%, rgba(232,197,71,0.35) 0%, rgba(13,13,14,0) 60%), #0d0d0e',
+            'radial-gradient(120% 70% at 50% 0%, rgba(253,208,59,0.35) 0%, rgba(13,13,14,0) 60%), #0d0d0e',
           color: '#fff',
           display: 'flex',
           flexDirection: 'column',
@@ -356,7 +356,7 @@ function CoverScreen({
             fontWeight: 800,
             fontSize: 28 * u,
             marginBottom: 16 * u,
-            boxShadow: '0 0 0 8px rgba(232,197,71,0.12), 0 0 0 16px rgba(232,197,71,0.06)',
+            boxShadow: '0 0 0 8px rgba(253,208,59,0.12), 0 0 0 16px rgba(253,208,59,0.06)',
           }}
         >
           B
@@ -429,7 +429,7 @@ function CoverScreen({
         inset: 0,
         color: '#fff',
         background:
-          'radial-gradient(90% 55% at 80% 10%, rgba(232,197,71,0.28) 0%, rgba(0,0,0,0) 60%), radial-gradient(80% 50% at 0% 100%, rgba(201,169,110,0.22) 0%, rgba(0,0,0,0) 60%), #0b0b0c',
+          'radial-gradient(90% 55% at 80% 10%, rgba(253,208,59,0.28) 0%, rgba(0,0,0,0) 60%), radial-gradient(80% 50% at 0% 100%, rgba(201,169,110,0.22) 0%, rgba(0,0,0,0) 60%), #0b0b0c',
       }}
     >
       <StatusBar u={u} time="" />
@@ -600,7 +600,7 @@ function Showcase({ projects }: { projects: FeaturedProject[] }) {
           style={{
             opacity: glow,
             background:
-              'radial-gradient(45% 40% at 50% 55%, rgba(232,197,71,0.16) 0%, rgba(232,197,71,0) 70%)',
+              'radial-gradient(45% 40% at 50% 55%, rgba(253,208,59,0.16) 0%, rgba(253,208,59,0) 70%)',
           }}
         />
 

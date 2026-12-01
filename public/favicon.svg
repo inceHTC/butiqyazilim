@@ -4,5 +4,5 @@
   <!-- Bold "b" letter in brand cream -->
   <text x="7" y="24" font-family="Arial Black, Helvetica Neue, sans-serif" font-weight="900" font-size="21" fill="#F2EFE9">b</text>
   <!-- Yellow accent square (brand "." dot) -->
-  <rect x="21" y="19" width="5" height="5" rx="1" fill="#E8C547"/>
+  <rect x="21" y="19" width="5" height="5" rx="1" fill="#FDD03B"/>
 </svg>

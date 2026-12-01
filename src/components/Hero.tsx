@@ -126,7 +126,7 @@ export default function Hero() {
           animate={{ scaleY: 1 }}
           transition={{ duration: 1.2, delay: 0.3, ease: [0.16, 1, 0.3, 1] }}
           className="origin-top w-full"
-          style={{ height: '100%', background: 'linear-gradient(to bottom, transparent 0%, rgba(232,197,71,0.18) 30%, rgba(232,197,71,0.18) 70%, transparent 100%)' }}
+          style={{ height: '100%', background: 'linear-gradient(to bottom, transparent 0%, rgba(253,208,59,0.18) 30%, rgba(253,208,59,0.18) 70%, transparent 100%)' }}
         />
       </div>
 

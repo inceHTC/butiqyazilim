@@ -217,7 +217,7 @@ export default function AdminPanel() {
 
           <button
             onClick={handleLogin}
-            className="w-full py-4 bg-highlight text-white font-bold rounded-xl hover:bg-highlight/90 transition-colors flex items-center justify-center gap-3"
+            className="w-full py-4 bg-highlight text-on-highlight font-bold rounded-xl hover:bg-highlight/90 transition-colors flex items-center justify-center gap-3"
           >
             Google ile Giriş Yap
           </button>
@@ -238,7 +238,7 @@ export default function AdminPanel() {
           <div className="flex items-center gap-4">
             <button
               onClick={() => setIsAdding(true)}
-              className="flex items-center gap-2 px-6 py-3 bg-highlight text-white font-bold rounded-xl hover:bg-highlight/90 transition-colors"
+              className="flex items-center gap-2 px-6 py-3 bg-highlight text-on-highlight font-bold rounded-xl hover:bg-highlight/90 transition-colors"
             >
               <PlusCircle size={18} /> Yeni Proje
             </button>
@@ -394,7 +394,7 @@ export default function AdminPanel() {
                   <button
                     type="submit"
                     disabled={uploading || (!editingId && !newItem.image)}
-                    className="w-full py-4 bg-highlight text-white font-bold rounded-xl hover:bg-highlight/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="w-full py-4 bg-highlight text-on-highlight font-bold rounded-xl hover:bg-highlight/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     {editingId ? 'Güncelle' : 'Projeyi Yayınla'}
                   </button>
