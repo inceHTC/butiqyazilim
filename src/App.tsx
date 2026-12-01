@@ -1,5 +1,5 @@
 import { Suspense, lazy, Component, ReactNode } from 'react';
-import { BrowserRouter as Router, Routes, Route, useLocation } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence, useScroll, useSpring } from 'motion/react';
 import Navbar from './components/Navbar';
 import Home from './components/Home';
@@ -12,7 +12,6 @@ const Privacy     = lazy(() => import('./pages/Privacy'));
 const Terms       = lazy(() => import('./pages/Terms'));
 const NotFound    = lazy(() => import('./pages/NotFound'));
 const ProjectsPage  = lazy(() => import('./pages/ProjectsPage'));
-const ProductsPage  = lazy(() => import('./pages/ProductsPage'));
 const ContactPage   = lazy(() => import('./pages/ContactPage'));
 
 class ErrorBoundary extends Component<{ children: ReactNode }, { error: Error | null }> {
@@ -67,7 +66,7 @@ function PageTransition({ children }: { children: ReactNode }) {
 function AppShell() {
   const location = useLocation();
   return (
-    <div className="min-h-screen overflow-x-hidden bg-background">
+    <div className="min-h-screen overflow-x-clip bg-background">
       <ScrollProgressBar />
       <Navbar />
       <main>
@@ -80,7 +79,7 @@ function AppShell() {
               <Route path="/gizlilik"             element={<Privacy />} />
               <Route path="/kullanim-kosullari"   element={<Terms />} />
               <Route path="/projeler"             element={<ProjectsPage />} />
-              <Route path="/urunler"              element={<ProductsPage />} />
+              <Route path="/urunler"              element={<Navigate to="/" replace />} />
               <Route path="/iletisim"             element={<ContactPage />} />
               <Route path="*"                     element={<NotFound />} />
             </Routes>

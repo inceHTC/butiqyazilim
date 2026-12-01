@@ -5,8 +5,8 @@ import { useSEO } from '../hooks/useSEO';
 
 const Services = lazy(() => import('./Services'));
 const Process = lazy(() => import('./Process'));
-const ProductsTeaser = lazy(() => import('./ProductsTeaser'));
 const Projects = lazy(() => import('./Projects'));
+const FoldPhoneShowcase = lazy(() => import('./FoldPhoneShowcase'));
 const Faq = lazy(() => import('./Faq'));
 
 function Placeholder({ light = false }: { light?: boolean }) {
@@ -57,26 +57,17 @@ export default function Home() {
         <Process />
       </Suspense>
 
-      {/* 5 — Projeler (koyu) */}
+      {/* 5 — Katlanabilir telefon vitrini: projeler telefonda */}
+      <Suspense fallback={<Placeholder />}>
+        <FoldPhoneShowcase />
+      </Suspense>
+
+      {/* 6 — Projeler (koyu) */}
       <Suspense fallback={<Placeholder />}>
         <Projects />
       </Suspense>
 
-      {/* 6 — Parallax görseli #2 */}
-      <ParallaxImage
-        image="/saas2.jpg"
-        label="Hazır Çözümler"
-        title="Tak-çalıştır SaaS yazılımlarımızı keşfedin"
-        ctaHref="/urunler"
-        height="55vh"
-      />
-
-      {/* 7 — Hazır ürünler (krem) */}
-      <Suspense fallback={<Placeholder light />}>
-        <ProductsTeaser />
-      </Suspense>
-
-      {/* 8 — SSS (krem) */}
+      {/* 7 — SSS (krem) */}
       <Suspense fallback={<Placeholder light />}>
         <Faq />
       </Suspense>

@@ -64,14 +64,12 @@ export default function ParallaxImage({
         <p
           className="mb-4"
           style={{
-            fontFamily: 'var(--font-mono)',
-            fontSize: 10,
-            letterSpacing: '0.28em',
-            textTransform: 'uppercase',
-            color: 'rgba(242,239,233,0.5)',
+            fontSize: 15,
+            fontWeight: 500,
+            color: 'rgba(242,239,233,0.65)',
           }}
         >
-          — {label}
+          {label}
         </p>
         <h2
           className="font-bold text-white leading-[1.0] mb-6"

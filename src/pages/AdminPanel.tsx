@@ -20,18 +20,16 @@ import {
   serverTimestamp
 } from 'firebase/firestore';
 import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
-import { SERVICES, PRODUCTS as STATIC_PRODUCTS, TECHNOLOGIES } from '../constants';
-import { LogOut, Plus, Trash2, LayoutDashboard, PlusCircle, ExternalLink, Image as ImageIcon, Box, Briefcase, Loader2, Check, Edit3 } from 'lucide-react';
+import { SERVICES, TECHNOLOGIES } from '../constants';
+import { LogOut, Plus, Trash2, LayoutDashboard, PlusCircle, Loader2, Check, Edit3 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 
 export default function AdminPanel() {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
   const [projects, setProjects] = useState<any[]>([]);
-  const [dbProducts, setDbProducts] = useState<any[]>([]); // Dynamic products
   const [isAdding, setIsAdding] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
-  const [activeTab, setActiveTab] = useState<'projects' | 'products'>('projects');
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -40,13 +38,11 @@ export default function AdminPanel() {
   const initialItemState = {
     title: '',
     description: '',
-    serviceId: SERVICES[0].id, // for projects
-    category: 'SaaS Çözümü', // Default for products
+    serviceId: SERVICES[0].id,
     image: '', // Primary image
     images: [] as string[], // Additional images gallery
     tags: [] as string[],
-    url: '', // for projects
-    features: '' // for products
+    url: ''
   };
   const [newItem, setNewItem] = useState(initialItemState);
 
@@ -55,7 +51,6 @@ export default function AdminPanel() {
       if (u && ADMIN_EMAILS.includes(u.email || '')) {
         setUser(u);
         fetchProjects();
-        fetchProducts();
       } else if (u) {
         setError('Bu panele erişim yetkiniz bulunmamaktadır.');
         signOut(auth);
@@ -70,13 +65,6 @@ export default function AdminPanel() {
     const snapshot = await getDocs(q);
     const data = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
     setProjects(data);
-  };
-
-  const fetchProducts = async () => {
-    const q = query(collection(db, 'products'), orderBy('createdAt', 'desc'));
-    const snapshot = await getDocs(q);
-    const data = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-    setDbProducts(data);
   };
 
   const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>, isGallery = false) => {
@@ -129,7 +117,6 @@ export default function AdminPanel() {
   const handleAddItem = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
-      if (activeTab === 'projects') {
         const data = {
           title: newItem.title,
           description: newItem.description,
@@ -150,28 +137,6 @@ export default function AdminPanel() {
           });
         }
         fetchProjects();
-      } else {
-        const data = {
-          title: newItem.title,
-          description: newItem.description,
-          category: 'SaaS Çözümü', // Auto-set for all products
-          image: newItem.image,
-          images: newItem.images,
-          features: newItem.features ? newItem.features.split(',').map(f => f.trim()).filter(Boolean) : [],
-          url: newItem.url,
-          updatedAt: serverTimestamp()
-        };
-
-        if (editingId) {
-          await updateDoc(doc(db, 'products', editingId), data);
-        } else {
-          await addDoc(collection(db, 'products'), {
-            ...data,
-            createdAt: serverTimestamp()
-          });
-        }
-        fetchProducts();
-      }
 
       setNewItem(initialItemState);
       setIsAdding(false);
@@ -187,12 +152,10 @@ export default function AdminPanel() {
       title: item.title || '',
       description: item.description || '',
       serviceId: item.serviceId || SERVICES[0].id,
-      category: item.category || 'SaaS Çözümü',
       image: item.image || '',
       images: item.images || [],
       tags: item.tags || [],
-      url: item.url || '',
-      features: Array.isArray(item.features) ? item.features.join(', ') : (item.features || '')
+      url: item.url || ''
     });
     setEditingId(item.id);
     setIsAdding(true);
@@ -203,7 +166,6 @@ export default function AdminPanel() {
     if (window.confirm('Bu ögeyi silmek istediğinize emin misiniz?')) {
       await deleteDoc(doc(db, collectionName, id));
       if (collectionName === 'projects') fetchProjects();
-      else fetchProducts();
     }
   };
 
@@ -270,7 +232,7 @@ export default function AdminPanel() {
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-12 gap-6">
           <div>
             <h1 className="text-4xl font-display font-medium">Yönetim Paneli</h1>
-            <p className="text-neutral-500 font-light mt-1">İçeriklerinizi ve SaaS ürünlerinizi buradan yönetin.</p>
+            <p className="text-neutral-500 font-light mt-1">Projelerinizi buradan yönetin.</p>
           </div>
 
           <div className="flex items-center gap-4">
@@ -278,7 +240,7 @@ export default function AdminPanel() {
               onClick={() => setIsAdding(true)}
               className="flex items-center gap-2 px-6 py-3 bg-highlight text-white font-bold rounded-xl hover:bg-highlight/90 transition-colors"
             >
-              <PlusCircle size={18} /> Yeni {activeTab === 'projects' ? 'Proje' : 'Ürün'}
+              <PlusCircle size={18} /> Yeni Proje
             </button>
             <button
               onClick={handleLogout}
@@ -296,22 +258,6 @@ export default function AdminPanel() {
           </div>
         )}
 
-        {/* Tab Switcher */}
-        <div className="flex gap-4 mb-12 border-b border-neutral-800 pb-4">
-          <button
-            onClick={() => setActiveTab('projects')}
-            className={`flex items-center gap-2 px-6 py-2 rounded-full text-sm transition-all ${activeTab === 'projects' ? 'bg-white text-black font-bold' : 'text-neutral-500 hover:text-white'}`}
-          >
-            <Briefcase size={16} /> Projeler
-          </button>
-          <button
-            onClick={() => setActiveTab('products')}
-            className={`flex items-center gap-2 px-6 py-2 rounded-full text-sm transition-all ${activeTab === 'products' ? 'bg-white text-black font-bold' : 'text-neutral-500 hover:text-white'}`}
-          >
-            <Box size={16} /> SaaS Ürünler
-          </button>
-        </div>
-
         <AnimatePresence>
           {isAdding && (
             <motion.div
@@ -321,7 +267,7 @@ export default function AdminPanel() {
               className="glass p-8 rounded-3xl mb-12 border-accent/30"
             >
               <div className="flex justify-between items-center mb-8">
-                <h3 className="text-xl font-medium">{editingId ? 'Ögeyi Düzenle' : `Yeni ${activeTab === 'projects' ? 'Proje' : 'Ürün'} Ekle`}</h3>
+                <h3 className="text-xl font-medium">{editingId ? 'Ögeyi Düzenle' : 'Yeni Proje Ekle'}</h3>
                 <button onClick={() => {
                   setIsAdding(false);
                   setEditingId(null);
@@ -340,7 +286,6 @@ export default function AdminPanel() {
                   />
                 </div>
 
-                {activeTab === 'projects' && (
                   <div>
                     <label className="block text-[10px] uppercase tracking-widest text-neutral-600 mb-2">Hizmet Kategori</label>
                     <select
@@ -351,7 +296,6 @@ export default function AdminPanel() {
                       {SERVICES.map(s => <option key={s.id} value={s.id}>{s.title}</option>)}
                     </select>
                   </div>
-                )}
 
                 <div className="md:col-span-2">
                   <label className="block text-[10px] uppercase tracking-widest text-neutral-600 mb-2">Açıklama</label>
@@ -412,7 +356,6 @@ export default function AdminPanel() {
                   </div>
                 </div>
 
-                {activeTab === 'projects' ? (
                   <>
                     <div>
                       <label className="block text-[10px] uppercase tracking-widest text-neutral-600 mb-2">Canlı Site URL</label>
@@ -446,28 +389,6 @@ export default function AdminPanel() {
                       </div>
                     </div>
                   </>
-                ) : (
-                  <>
-                    <div>
-                      <label className="block text-[10px] uppercase tracking-widest text-neutral-600 mb-2">Ürün URL</label>
-                      <input
-                        value={newItem.url}
-                        onChange={e => setNewItem({ ...newItem, url: e.target.value })}
-                        className="w-full bg-background border border-neutral-800 rounded-xl px-4 py-3 outline-none focus:border-accent text-sm"
-                        placeholder="https://urun.butiqyazilim.com.tr"
-                      />
-                    </div>
-                    <div className="md:col-span-2">
-                      <label className="block text-[10px] uppercase tracking-widest text-neutral-600 mb-2">Özellikler (Virgül ile ayırın)</label>
-                      <input
-                        value={newItem.features}
-                        onChange={e => setNewItem({ ...newItem, features: e.target.value })}
-                        className="w-full bg-background border border-neutral-800 rounded-xl px-4 py-3 outline-none focus:border-accent text-sm"
-                        placeholder="Hız, Güvenlik, Raporlama"
-                      />
-                    </div>
-                  </>
-                )}
 
                 <div className="md:col-span-2">
                   <button
@@ -475,7 +396,7 @@ export default function AdminPanel() {
                     disabled={uploading || (!editingId && !newItem.image)}
                     className="w-full py-4 bg-highlight text-white font-bold rounded-xl hover:bg-highlight/90 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                   >
-                    {editingId ? 'Güncelle' : (activeTab === 'projects' ? 'Projeyi Yayınla' : 'Ürünü Yayınla')}
+                    {editingId ? 'Güncelle' : 'Projeyi Yayınla'}
                   </button>
                 </div>
               </form>
@@ -484,8 +405,7 @@ export default function AdminPanel() {
         </AnimatePresence>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {activeTab === 'projects' ? (
-            projects.map(project => (
+          {projects.map(project => (
               <div key={project.id} className="bg-surface border border-neutral-800 rounded-2xl overflow-hidden group">
                 <div className="aspect-video relative overflow-hidden">
                   <img src={project.image} alt={project.title} className="w-full h-full object-cover" referrerPolicy="no-referrer" />
@@ -521,41 +441,9 @@ export default function AdminPanel() {
                   </div>
                 </div>
               </div>
-            ))
-          ) : (
-            dbProducts.map(product => (
-              <div key={product.id} className="bg-surface border border-neutral-800 rounded-2xl overflow-hidden group">
-                <div className="aspect-video relative overflow-hidden">
-                  <img src={product.image} alt={product.title} className="w-full h-full object-cover" referrerPolicy="no-referrer" />
-                  <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-4">
-                    <button
-                      onClick={() => handleEdit(product)}
-                      className="p-3 bg-white/20 text-white rounded-full hover:bg-white hover:text-black transition-all"
-                    >
-                      <Edit3 size={20} />
-                    </button>
-                    <button
-                      onClick={() => handleDelete('products', product.id)}
-                      className="p-3 bg-red-500/20 text-red-500 rounded-full hover:bg-red-500 hover:text-white transition-all"
-                    >
-                      <Trash2 size={20} />
-                    </button>
-                  </div>
-                </div>
-                <div className="p-6">
-                  <div className="flex items-center justify-between mb-2">
-                    <h4 className="font-medium">{product.title}</h4>
-                    <span className="text-[10px] font-mono text-secondary bg-neutral-800 px-2 py-0.5 rounded italic">
-                      {product.category}
-                    </span>
-                  </div>
-                  <p className="text-xs text-neutral-500 line-clamp-2 mb-4 font-light">{product.description}</p>
-                </div>
-              </div>
-            ))
-          )}
+          ))}
 
-          {((activeTab === 'projects' && projects.length === 0) || (activeTab === 'products' && dbProducts.length === 0)) && !isAdding && (
+          {projects.length === 0 && !isAdding && (
             <div className="col-span-full py-20 text-center border border-dashed border-neutral-800 rounded-3xl">
               <p className="text-neutral-500 italic">Henüz öge eklenmemiş.</p>
             </div>

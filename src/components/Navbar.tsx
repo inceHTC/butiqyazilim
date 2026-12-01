@@ -147,6 +147,8 @@ export default function Navbar() {
         <button
           className="md:hidden p-1 text-secondary hover:text-primary transition-colors"
           onClick={() => setIsMobileMenuOpen(v => !v)}
+          aria-label={isMobileMenuOpen ? 'Menüyü kapat' : 'Menüyü aç'}
+          aria-expanded={isMobileMenuOpen}
         >
           {isMobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
         </button>

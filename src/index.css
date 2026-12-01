@@ -82,10 +82,10 @@
     display:        inline-flex;
     align-items:    center;
     gap:            0.5rem;
-    font-family:    var(--font-mono);
-    font-size:      11px;
-    text-transform: uppercase;
-    letter-spacing: 0.22em;
+    font-family:    var(--font-sans);
+    font-size:      14px;
+    font-weight:    500;
+    letter-spacing: 0.01em;
     color:          var(--color-secondary);
   }
   .section-label::before {
@@ -101,10 +101,10 @@
     display:        inline-flex;
     align-items:    center;
     gap:            0.5rem;
-    font-family:    var(--font-mono);
-    font-size:      11px;
-    text-transform: uppercase;
-    letter-spacing: 0.22em;
+    font-family:    var(--font-sans);
+    font-size:      14px;
+    font-weight:    500;
+    letter-spacing: 0.01em;
     color:          var(--color-light-secondary);
   }
   .section-label-light::before {

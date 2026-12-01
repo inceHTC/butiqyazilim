@@ -195,7 +195,7 @@ export default function Process() {
             className="shrink-0 h-10 px-7 text-[17px] sm:text-[13px] font-medium inline-flex items-center transition-opacity duration-200 hover:opacity-85"
             style={{ background: 'var(--color-highlight)', color: 'var(--color-on-highlight)', borderRadius: '2px' }}
           >
-            Ücretsiz Görüşme →
+            Ücretsiz görüşme
           </Link>
         </motion.div>
       </div>

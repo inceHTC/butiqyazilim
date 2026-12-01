@@ -76,16 +76,7 @@ export default function Services() {
               }}
             >
               {/* Left */}
-              <div className="flex items-center gap-8 md:gap-12 min-w-0">
-                <span
-                  className="font-mono text-[11px] shrink-0 w-7 tabular-nums"
-                  style={{
-                    color:      hovered === service.id ? 'var(--color-highlight)' : 'var(--color-light-secondary)',
-                    transition: 'color 0.2s ease',
-                  }}
-                >
-                  {String(i + 1).padStart(2, '0')}
-                </span>
+              <div className="flex items-center min-w-0">
                 <div className="min-w-0">
                   <h3
                     className="text-[17px] md:text-[21px] font-bold leading-snug mb-1"

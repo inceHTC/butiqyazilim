@@ -55,7 +55,7 @@ export default function Faq() {
               className="text-[17px] sm:text-[12px] font-semibold hover:opacity-60 transition-opacity"
               style={{ color: 'var(--color-light-text)' }}
             >
-              Başka sorunuz mu var? Yazın →
+              Başka sorunuz mu var? Bize yazın
             </Link>
           </motion.div>
         </div>
@@ -82,12 +82,6 @@ export default function Faq() {
                   style={{ borderColor: 'var(--color-light-border)' }}
                 >
                   <div className="flex items-start gap-5 min-w-0">
-                    <span
-                      className="font-mono text-[10px] shrink-0 mt-0.5 tabular-nums"
-                      style={{ color: openIndex === i ? 'var(--color-highlight)' : 'var(--color-light-secondary)', transition: 'color 0.2s ease' }}
-                    >
-                      {String(i + 1).padStart(2, '0')}
-                    </span>
                     <span
                       className="text-[15px] font-semibold leading-snug group-hover:opacity-70 transition-opacity duration-200"
                       style={{
@@ -125,7 +119,7 @@ export default function Faq() {
                       className="overflow-hidden"
                     >
                       <div
-                        className="pl-10 pr-12 py-5 text-[18px] sm:text-[14px] leading-[1.85]"
+                        className="pr-12 py-5 text-[18px] sm:text-[14px] leading-[1.85]"
                         style={{ color: 'var(--color-light-secondary)' }}
                       >
                         {faq.answer}
@@ -150,9 +144,9 @@ export default function Faq() {
               style={{ backgroundColor: 'var(--color-light-alt)', borderRadius: '2px' }}
             >
               <span
-                style={{ fontFamily: 'var(--font-mono)', fontSize: 9, textTransform: 'uppercase', letterSpacing: '0.22em', color: 'var(--color-highlight)', display: 'block', marginBottom: '1.25rem' }}
+                style={{ fontSize: 14, fontWeight: 600, color: 'var(--color-light-text)', display: 'block', marginBottom: '1rem' }}
               >
-                — Hızlı Destek
+                Hızlı destek
               </span>
               <h3
                 className="font-bold mb-4 leading-snug"

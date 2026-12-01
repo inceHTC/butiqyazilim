@@ -34,7 +34,7 @@ const SLIDES = [
   {
     image:   '/var.jpg',
     imageMd: '/var-w.jpg',
-    tag:   'Strateji · Tasarım · Kod',
+    tag:   'Strateji, tasarım ve kod',
     line1: 'DİJİTALDE',
     line2: 'VAR',
     line3: 'OLMAK',
@@ -142,9 +142,9 @@ export default function Hero() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -6 }}
             transition={{ duration: 0.45, delay: 0.2 }}
-            style={{ fontFamily: 'var(--font-mono)', fontSize: 11, textTransform: 'uppercase', letterSpacing: '0.28em', color: 'rgba(242,239,233,0.5)' }}
+            style={{ fontSize: 15, fontWeight: 500, color: 'rgba(242,239,233,0.6)' }}
           >
-            — {slide.tag}
+            {slide.tag}
           </motion.p>
         </AnimatePresence>
 
@@ -188,11 +188,11 @@ export default function Hero() {
               <ArrowRight size={14} className="group-hover:translate-x-0.5 transition-transform" />
             </Link>
             <a
-              href="#hizmetler-wrapper"
+              href="#hizmetler"
               className="text-[12px] font-medium transition-colors hover:text-white/90"
               style={{ color: 'rgba(242,239,233,0.45)', letterSpacing: '0.06em' }}
             >
-              Hizmetleri Keşfet ↓
+              Hizmetleri keşfet
             </a>
           </motion.div>
         </AnimatePresence>
@@ -240,23 +240,6 @@ export default function Hero() {
         </div>
       </div>
 
-      {/* ── Stats bottom-left ── */}
-      <div className="absolute bottom-10 left-6 md:left-16 z-10 flex items-center gap-8 md:gap-12">
-        {[
-          { n: 'Butik',   label: 'Yaklaşım'    },
-          { n: 'Hızlı',   label: 'Teslimat'    },
-          { n: 'Özel',    label: 'Çözümler'    },
-        ].map(s => (
-          <div key={s.label} className="flex flex-col items-start">
-            <span className="stat-number text-white leading-none" style={{ fontSize: 'clamp(1.1rem, 2vw, 1.5rem)' }}>
-              {s.n}
-            </span>
-            <span style={{ fontFamily: 'var(--font-mono)', fontSize: 9, letterSpacing: '0.2em', textTransform: 'uppercase', color: 'rgba(242,239,233,0.35)', marginTop: 3 }}>
-              {s.label}
-            </span>
-          </div>
-        ))}
-      </div>
     </section>
   );
 }

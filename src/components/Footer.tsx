@@ -1,4 +1,4 @@
-import { Linkedin, Instagram, Github, Twitter, Phone, Mail, MapPin } from 'lucide-react';
+import { Phone, Mail, MapPin } from 'lucide-react';
 import React from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { NAV_LINKS } from '../constants';
@@ -34,9 +34,9 @@ export default function Footer() {
             <div className="flex-1">
               <p
                 className="mb-6"
-                style={{ fontFamily: 'var(--font-mono)', fontSize: 10, textTransform: 'uppercase', letterSpacing: '0.24em', color: 'var(--color-secondary)' }}
+                style={{ fontSize: 15, fontWeight: 500, color: 'var(--color-secondary)' }}
               >
-                — Birlikte Çalışalım
+                Birlikte çalışalım
               </p>
               <h2
                 className="font-bold text-primary leading-[0.96]"
@@ -92,17 +92,6 @@ export default function Footer() {
                 Yeni Projeler İçin Açık
               </span>
             </div>
-            <div className="flex gap-2.5">
-              {[Twitter, Linkedin, Instagram, Github].map((Icon, i) => (
-                <div
-                  key={i}
-                  className="w-8 h-8 flex items-center justify-center"
-                  style={{ border: '1px solid var(--color-border)', color: 'var(--color-secondary)', borderRadius: '2px', opacity: 0.4 }}
-                >
-                  <Icon size={13} />
-                </div>
-              ))}
-            </div>
           </div>
 
           {/* Sayfalar */}
@@ -150,7 +139,6 @@ export default function Footer() {
                 { label: 'Kurumsal Web', href: '/hizmet/corporate' },
                 { label: 'Kişisel Site', href: '/hizmet/personal' },
                 { label: 'Mobil Uygulama', href: '/hizmet/mobile-dev' },
-                { label: 'Hazır Ürünler', href: '/urunler' },
               ].map(item => (
                 <li key={item.label}>
                   <Link
@@ -203,7 +191,7 @@ export default function Footer() {
           style={{ borderTop: '1px solid var(--color-border)' }}
         >
           <p style={{ fontFamily: 'var(--font-mono)', fontSize: 11, color: 'rgba(138,136,128,0.3)', letterSpacing: '0.08em' }}>
-            © 2026 Butiq Yazılım — Tüm hakları saklıdır.
+            © 2026 Butiq Yazılım. Tüm hakları saklıdır.
           </p>
           <div className="flex items-center gap-6" style={{ fontFamily: 'var(--font-mono)', fontSize: 11, color: 'rgba(138,136,128,0.3)' }}>
             <Link to="/gizlilik" className="hover:opacity-60 transition-opacity duration-200">

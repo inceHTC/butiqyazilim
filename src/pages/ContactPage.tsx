@@ -22,7 +22,6 @@ const contactItems = [
 
 const services = [
   'Web Tasarım & Geliştirme',
-  'SaaS Uygulama Geliştirme',
   'E-Ticaret Çözümleri',
   'Mobil Uygulama',
   'Diğer',

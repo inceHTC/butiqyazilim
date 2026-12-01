@@ -381,7 +381,7 @@ export default function Projects() {
               to="/iletisim"
               className="text-[16px] sm:text-[12px] text-highlight hover:underline"
             >
-              İlk projenizi başlatmak için iletişime geçin →
+              İlk projenizi başlatmak için iletişime geçin
             </Link>
           </motion.div>
         )}

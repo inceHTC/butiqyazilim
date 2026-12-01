@@ -6,13 +6,11 @@ import {
   Cpu,
   MonitorSmartphone,
   Zap,
-  Brain,
   Smartphone
 } from 'lucide-react';
 
 export const NAV_LINKS = [
   { label: 'Hizmetler', href: '#hizmetler' },
-  { label: 'Ürünlerimiz', href: '/urunler' },
   { label: 'Projeler', href: '/projeler' },
   { label: 'İletişim', href: '/iletisim' },
 ];
@@ -116,37 +114,3 @@ export const TECHNOLOGIES = [
   'Stripe', 'Python', 'Go', 'Express', 'Laravel', 'WordPress', 
   'Web3', 'Gemini API', 'OpenAI', 'Google Maps'
 ];
-
-export const RESTAURANT_APP_FEATURES = [
-  {
-    title: 'Canlı Sipariş Takibi',
-    description: 'Mutfak ve paket servis süreçlerini anlık olarak takip edin, gecikmeleri önleyin.',
-    icon: Zap
-  },
-  {
-    title: 'QR Menü Entegrasyonu',
-    description: 'Müşterileriniz masadan QR kod ile sipariş versin, doğrudan sisteme düşsün.',
-    icon: Smartphone
-  },
-  {
-    title: 'Detaylı Raporlama',
-    description: 'Günlük, haftalık ve aylık satış verilerinizi tek tıkla analiz edin.',
-    icon: Brain
-  },
-  {
-    title: 'Abonelik Sistemi',
-    description: 'Düşük başlangıç maliyeti ve aylık uygun ödeme seçenekleriyle hemen kullanın.',
-    icon: Code2
-  }
-];
-
-export const PRODUCTS: {
-  id: string;
-  title: string;
-  category: string;
-  description: string;
-  image: string;
-  features: string[];
-  url: string;
-  tag?: string;
-}[] = [];
