@@ -32,8 +32,9 @@ const SLIDES = [
     cta:   'Keşfet',
   },
   {
-    image:   '/var.jpg',
-    imageMd: '/var-w.jpg',
+    image:   '/slider5.jpg',
+    imageMd: '/slider5.jpg',
+    position: '74% center',
     tag:   'Strateji, tasarım ve kod',
     line1: 'DİJİTALDE',
     line2: 'VAR',
@@ -101,7 +102,7 @@ export default function Hero() {
                 style={{
                   filter: 'brightness(0.52) contrast(1.08) saturate(1.1)',
                   transform: 'translateZ(0)',
-                  objectPosition: 'center center',
+                  objectPosition: ('position' in slide && slide.position) || 'center center',
                 }}
                 fetchPriority={current === 0 ? 'high' : 'auto'}
                 loading="eager"

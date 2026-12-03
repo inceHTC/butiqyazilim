@@ -12,6 +12,7 @@ import {
 export const NAV_LINKS = [
   { label: 'Hizmetler', href: '#hizmetler' },
   { label: 'Projeler', href: '/projeler' },
+  { label: 'Hakkımızda', href: '/hakkimizda' },
   { label: 'İletişim', href: '/iletisim' },
 ];
 

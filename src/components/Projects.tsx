@@ -110,9 +110,9 @@ export default function Projects() {
             </div>
 
             <h2 className="section-title-dark">
-              Hayata geçirdiğimiz
+              Örnek
               <br />
-              bazı işler
+              Projelerimiz
             </h2>
           </div>
 

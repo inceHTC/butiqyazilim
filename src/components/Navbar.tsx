@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import React from 'react';
-import { Menu, X, Phone } from 'lucide-react';
+import { Menu, X } from 'lucide-react';
+import WhatsAppIcon from './WhatsAppIcon';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { NAV_LINKS } from '../constants';
 import { Logo } from './Logo';
@@ -130,8 +131,8 @@ export default function Navbar() {
             rel="noopener noreferrer"
             className="flex items-center gap-2 text-[12px] text-secondary hover:text-primary transition-colors duration-200"
           >
-            <Phone size={12} strokeWidth={1.5} />
-            <span className="font-mono tracking-wide">+90 (536) 773 62 42</span>
+            <WhatsAppIcon size={12} />
+            <span className="font-mono tracking-wide">WhatsApp</span>
           </a>
           <div className="w-px h-4 bg-border" />
           <Link
@@ -195,8 +196,8 @@ export default function Navbar() {
               className="flex items-center justify-center gap-2 h-10 border border-border text-secondary text-[13px]"
               style={{ borderRadius: '2px' }}
             >
-              <Phone size={13} />
-              +90 (536) 773 62 42
+              <WhatsAppIcon size={13} />
+              WhatsApp
             </a>
             <Link
               to="/iletisim"

@@ -1,4 +1,5 @@
-import { Phone, Mail, MapPin } from 'lucide-react';
+import { Mail, MapPin } from 'lucide-react';
+import WhatsAppIcon from './WhatsAppIcon';
 import React from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { NAV_LINKS } from '../constants';
@@ -66,8 +67,8 @@ export default function Footer() {
                 className="h-12 px-8 text-[14px] font-medium inline-flex items-center justify-center gap-2 transition-colors duration-200 hover:text-primary"
                 style={{ border: '1px solid var(--color-border)', color: 'var(--color-secondary)', borderRadius: '2px' }}
               >
-                <Phone size={14} strokeWidth={1.5} />
-                +90 (536) 773 62 42
+                <WhatsAppIcon size={14} />
+                WhatsApp
               </a>
             </div>
           </div>
@@ -174,8 +175,8 @@ export default function Footer() {
                 className="flex items-start gap-2.5 text-[17px] sm:text-[13px] transition-colors duration-200 hover:text-primary"
                 style={{ color: 'var(--color-secondary)' }}
               >
-                <Phone size={13} className="mt-0.5 shrink-0" strokeWidth={1.5} />
-                +90 (536) 773 62 42
+                <WhatsAppIcon size={13} className="mt-0.5 shrink-0" />
+                WhatsApp
               </a>
               <p className="flex items-start gap-2.5 text-[17px] sm:text-[13px]" style={{ color: 'var(--color-secondary)' }}>
                 <MapPin size={13} className="mt-0.5 shrink-0" strokeWidth={1.5} />

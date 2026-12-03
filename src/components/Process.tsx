@@ -3,7 +3,7 @@ import { motion, useScroll, useTransform, useInView } from 'motion/react';
 import { PROCESS } from '../constants';
 import { Link } from 'react-router-dom';
 
-const STEP_IMAGES = ['/designer.jpg', '/figma1.jpg', '/kdlama.jpg', '/hosting.jpg'];
+const STEP_IMAGES = ['/designer.jpg', '/webdesg2.jpg', '/kdlama.jpg', '/hosting.jpg'];
 
 function ProcessStep({
   step,
@@ -42,7 +42,7 @@ function ProcessStep({
             src={image}
             alt={step.title}
             className="w-full h-full object-cover"
-            style={{ filter: 'brightness(0.62) contrast(1.06) saturate(1.08)', transform: 'translateZ(0)' }}
+            style={{ filter: 'brightness(0.88) contrast(1.04) saturate(1.05)', transform: 'translateZ(0)' }}
             loading="lazy"
             decoding="async"
           />
@@ -53,8 +53,8 @@ function ProcessStep({
           className="absolute inset-0"
           style={{
             background: isEven
-              ? 'linear-gradient(to right, rgba(6,6,7,0) 45%, rgba(6,6,7,0.55) 100%)'
-              : 'linear-gradient(to left,  rgba(6,6,7,0) 45%, rgba(6,6,7,0.55) 100%)',
+              ? 'linear-gradient(to right, rgba(6,6,7,0) 45%, rgba(6,6,7,0.3) 100%)'
+              : 'linear-gradient(to left,  rgba(6,6,7,0) 45%, rgba(6,6,7,0.3) 100%)',
           }}
         />
 

@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useSEO } from '../hooks/useSEO';
 import { motion, AnimatePresence } from 'motion/react';
-import { Mail, MapPin, Send, Clock, CheckCircle2, Phone } from 'lucide-react';
+import { Mail, MapPin, Send, Clock, CheckCircle2 } from 'lucide-react';
 import { db } from '../lib/firebase';
 import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
 
@@ -15,7 +15,7 @@ function WhatsAppIcon({ size = 24 }: { size?: number }) {
 
 const contactItems = [
   { icon: Mail, label: 'E-Posta', value: 'iletisim@butiqyazilim.com', href: 'mailto:iletisim@butiqyazilim.com' },
-  { icon: WhatsAppIcon, label: 'WhatsApp', value: '+90 (536) 773 62 42', href: 'https://wa.me/905367736242' },
+  { icon: WhatsAppIcon, label: 'WhatsApp', value: 'WhatsApp ile yazın', href: 'https://wa.me/905367736242' },
   { icon: MapPin, label: 'Ofis', value: 'Bahçelievler, İstanbul', href: null },
   { icon: Clock, label: 'Çalışma Saatleri', value: 'Pzt – Cum, 09:00 – 18:00', href: null },
 ];
@@ -200,14 +200,6 @@ export default function ContactPage() {
                 >
                   <WhatsAppIcon size={15} />
                   WhatsApp ile Hızlı İletişim
-                </a>
-                <a
-                  href="tel:+905367736242"
-                  className="h-11 px-6 border inline-flex items-center gap-2.5 text-[13px] font-medium hover:opacity-60 transition-opacity"
-                  style={{ borderColor: 'var(--color-light-border)', color: 'var(--color-light-text)', borderRadius: '2px' }}
-                >
-                  <Phone size={13} strokeWidth={1.5} />
-                  +90 (536) 773 62 42
                 </a>
               </div>
             </motion.div>
