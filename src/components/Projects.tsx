@@ -115,18 +115,6 @@ export default function Projects() {
               Projelerimiz
             </h2>
           </div>
-
-          <Link
-            to="/projeler"
-            className="group flex items-center gap-2 text-[16px] sm:text-[13px] font-medium text-secondary hover:text-primary transition-colors"
-          >
-            Tüm Projeleri Gör
-
-            <ArrowUpRight
-              size={14}
-              className="group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform duration-200"
-            />
-          </Link>
         </div>
 
         {featuredProjects.length > 0 ? (
@@ -364,6 +352,27 @@ export default function Projects() {
                 ))}
               </div>
             )}
+
+            {/* Bottom CTA */}
+            <motion.div
+              initial={{ opacity: 0, y: 16 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: '-40px' }}
+              transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
+              className="flex justify-center mt-12"
+            >
+              <Link
+                to="/projeler"
+                className="group h-12 px-8 inline-flex items-center gap-2 text-[15px] sm:text-[14px] font-semibold border border-border text-primary hover:bg-highlight hover:border-highlight hover:text-on-highlight transition-colors duration-200"
+                style={{ borderRadius: '2px' }}
+              >
+                Tüm Projeleri Gör
+                <ArrowUpRight
+                  size={15}
+                  className="group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform duration-200"
+                />
+              </Link>
+            </motion.div>
 
           </div>
         ) : (
