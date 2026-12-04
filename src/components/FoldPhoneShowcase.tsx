@@ -20,6 +20,9 @@ import { useFeaturedProjects, type FeaturedProject } from '../hooks/useFeaturedP
 
 const FRAME = 7;          // çerçeve kalınlığı (px)
 const RADIUS = 30;        // dış köşe yarıçapı (px, ölçeklenir)
+/* Panel yüksekliği / panel genişliği (telefon oranı).
+   Görseller iç ekrana kırpılmadan sığdırılır (contain). */
+const ASPECT = 1.85;
 
 /* Scroll ilerleme aralıkları */
 const OPEN_START = 0.06;
@@ -34,8 +37,8 @@ function useDeviceSize() {
     if (typeof window === 'undefined') return 280;
     const vw = window.innerWidth;
     const vh = window.innerHeight;
-    // Açıkken genişlik 2W olur → yatayda sığmalı; yükseklik 1.85W → dikeyde sığmalı
-    return Math.round(Math.max(140, Math.min(310, (vw - 40) / 2, (vh * 0.66) / 1.85)));
+    // Açıkken genişlik 2W olur → yatayda sığmalı; yükseklik ASPECT·W → dikeyde sığmalı
+    return Math.round(Math.max(140, Math.min(310, (vw - 40) / 2, (vh * 0.56) / ASPECT)));
   };
   const [w, setW] = useState(calc);
   useEffect(() => {
@@ -206,8 +209,8 @@ function InnerScreen({
                 inset: 0,
                 width: '100%',
                 height: '100%',
-                objectFit: p.serviceId === 'mobile-dev' ? 'contain' : 'cover',
-                objectPosition: 'top center',
+                objectFit: 'contain',
+                objectPosition: 'center 35%',
               }}
             />
             <div
@@ -215,7 +218,7 @@ function InnerScreen({
                 position: 'absolute',
                 inset: 0,
                 background:
-                  'linear-gradient(to top, rgba(6,6,7,0.92) 0%, rgba(6,6,7,0.35) 45%, rgba(6,6,7,0) 70%)',
+                  'linear-gradient(to top, rgba(6,6,7,0.9) 0%, rgba(6,6,7,0.35) 18%, rgba(6,6,7,0) 32%)',
               }}
             />
             <div
@@ -223,7 +226,7 @@ function InnerScreen({
                 position: 'absolute',
                 left: 18 * u,
                 right: 18 * u,
-                bottom: 22 * u,
+                bottom: 16 * u,
               }}
             >
               <div
@@ -544,7 +547,7 @@ export default function FoldPhoneShowcase() {
 function Showcase({ projects }: { projects: FeaturedProject[] }) {
   const sectionRef = useRef<HTMLElement>(null);
   const W = useDeviceSize();
-  const H = Math.round(W * 1.85);
+  const H = Math.round(W * ASPECT);
   const u = W / 300;
   const radius = RADIUS * u;
   const now = useClock();
@@ -607,14 +610,14 @@ function Showcase({ projects }: { projects: FeaturedProject[] }) {
         {/* Başlık — başta */}
         <motion.div
           style={{ opacity: introOpacity }}
-          className="absolute top-[11vh] left-0 right-0 text-center px-6 pointer-events-none"
+          className="relative z-10 text-center px-6 pointer-events-none mb-[3vh]"
         >
           <div className="section-label mb-4 justify-center">Portfolyo</div>
           <h2 className="section-title-dark">Cebinizdeki vitrin</h2>
         </motion.div>
 
         {/* Telefon */}
-        <div style={{ perspective: 2200 * u, marginTop: '6vh' }}>
+        <div style={{ perspective: 2200 * u }}>
           <motion.div
             style={{
               width: 2 * W,

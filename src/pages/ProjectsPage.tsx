@@ -158,17 +158,35 @@ export default function ProjectsPage() {
                       className="relative aspect-video overflow-hidden mb-5 border"
                       style={{ borderColor: 'var(--color-light-border)', borderRadius: '2px', background: 'var(--color-light-alt)' }}
                     >
-                      <img
-                        src={project.image}
-                        alt={project.title}
-                        className="w-full h-full object-cover group-hover:scale-[1.04] transition-transform duration-700 ease-out cursor-zoom-in"
-                        referrerPolicy="no-referrer"
-                        onClick={() => setSelectedImage(project.image)}
-                      />
+                      {project.url ? (
+                        <a
+                          href={project.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          aria-label={`${project.title} sitesini aç`}
+                          className="block w-full h-full"
+                        >
+                          <img
+                            src={project.image}
+                            alt={project.title}
+                            className="w-full h-full object-cover group-hover:scale-[1.04] transition-transform duration-700 ease-out"
+                            referrerPolicy="no-referrer"
+                          />
+                        </a>
+                      ) : (
+                        <img
+                          src={project.image}
+                          alt={project.title}
+                          className="w-full h-full object-cover group-hover:scale-[1.04] transition-transform duration-700 ease-out cursor-zoom-in"
+                          referrerPolicy="no-referrer"
+                          onClick={() => setSelectedImage(project.image)}
+                        />
+                      )}
 
                       {/* Action buttons */}
                       <div className="absolute top-3 right-3 flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
                         <button
+                          aria-label="Görseli büyüt"
                           onClick={() => setSelectedImage(project.image)}
                           className="w-9 h-9 bg-white/90 backdrop-blur-sm flex items-center justify-center hover:bg-white transition-colors"
                           style={{ borderRadius: '2px' }}
@@ -208,7 +226,13 @@ export default function ProjectsPage() {
                         className="text-[18px] font-bold mb-1.5 group-hover:opacity-70 transition-opacity"
                         style={{ color: 'var(--color-light-text)' }}
                       >
-                        {project.title}
+                        {project.url && project.serviceId !== 'mobile-dev' ? (
+                          <a href={project.url} target="_blank" rel="noopener noreferrer">
+                            {project.title}
+                          </a>
+                        ) : (
+                          project.title
+                        )}
                       </h3>
                       <p
                         className="text-[13px] leading-relaxed"
