@@ -23,6 +23,7 @@ import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 import { SERVICES, TECHNOLOGIES } from '../constants';
 import { LogOut, Plus, Trash2, LayoutDashboard, PlusCircle, Loader2, Check, Edit3 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
+import SiteCard from '../components/SiteCard';
 
 export default function AdminPanel() {
   const [user, setUser] = useState<User | null>(null);
@@ -237,7 +238,11 @@ export default function AdminPanel() {
 
           <div className="flex items-center gap-4">
             <button
-              onClick={() => setIsAdding(true)}
+              onClick={() => {
+                setNewItem(initialItemState);
+                setEditingId(null);
+                setIsAdding(true);
+              }}
               className="flex items-center gap-2 px-6 py-3 bg-highlight text-on-highlight font-bold rounded-xl hover:bg-highlight/90 transition-colors"
             >
               <PlusCircle size={18} /> Yeni Proje
@@ -404,43 +409,30 @@ export default function AdminPanel() {
           )}
         </AnimatePresence>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-12">
           {projects.map(project => (
-              <div key={project.id} className="bg-surface border border-neutral-800 rounded-2xl overflow-hidden group">
-                <div className="aspect-video relative overflow-hidden">
-                  <img src={project.image} alt={project.title} className="w-full h-full object-cover" referrerPolicy="no-referrer" />
-                  <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-4">
-                    <button
-                      onClick={() => handleEdit(project)}
-                      className="p-3 bg-white/20 text-white rounded-full hover:bg-white hover:text-black transition-all"
-                    >
-                      <Edit3 size={20} />
-                    </button>
-                    <button
-                      onClick={() => handleDelete('projects', project.id)}
-                      className="p-3 bg-red-500/20 text-red-500 rounded-full hover:bg-red-500 hover:text-white transition-all"
-                    >
-                      <Trash2 size={20} />
-                    </button>
-                  </div>
+            <SiteCard
+              key={project.id}
+              project={project}
+              footer={
+                <div className="flex items-center gap-2">
+                  <button
+                    onClick={() => handleEdit(project)}
+                    className="flex-1 inline-flex items-center justify-center gap-2 h-9 rounded-lg border border-border text-[13px] text-secondary hover:text-primary hover:border-neutral-600 transition-colors"
+                  >
+                    <Edit3 size={14} /> Düzenle
+                  </button>
+
+                  <button
+                    onClick={() => handleDelete('projects', project.id)}
+                    aria-label="Projeyi sil"
+                    className="inline-flex items-center justify-center w-9 h-9 rounded-lg border border-border text-secondary hover:text-red-400 hover:border-red-500/40 transition-colors"
+                  >
+                    <Trash2 size={14} />
+                  </button>
                 </div>
-                <div className="p-6">
-                  <div className="flex items-center justify-between mb-2">
-                    <h4 className="font-medium">{project.title}</h4>
-                    <span className="text-[10px] font-mono text-highlight/90 bg-accent/10 px-2 py-0.5 rounded italic">
-                      {SERVICES.find(s => s.id === project.serviceId)?.title}
-                    </span>
-                  </div>
-                  <p className="text-xs text-neutral-500 line-clamp-2 mb-4 font-light">{project.description}</p>
-                  <div className="flex flex-wrap gap-1">
-                    {project.tags?.map((tag: string) => (
-                      <span key={tag} className="text-[9px] bg-neutral-800 text-neutral-400 px-1.5 py-0.5 rounded">
-                        {tag}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              </div>
+              }
+            />
           ))}
 
           {projects.length === 0 && !isAdding && (
