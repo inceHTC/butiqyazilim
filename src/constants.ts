@@ -87,7 +87,7 @@ export const PROJECTS = [
 export const FAQS = [
   {
     question: 'Bir projenin tamamlanma süresi nedir?',
-    answer: 'Projenin kapsamına bağlı olarak değişkenlik gösterse de, kurumsal web sitelerini genellikle 1 hafta, e-ticaret çözümlerini ise 2 hafta içinde tamamlıyoruz.'
+    answer: 'Projenin kapsamına bağlı olarak değişkenlik gösterse de, kurumsal web sitelerini genellikle en geç 1 hafta, e-ticaret çözümlerini ise en geç 2 hafta içinde tamamlıyoruz.'
   },
   {
     question: 'Süreç bittikten sonra destek veriyor musunuz?',

@@ -150,12 +150,14 @@ export default function Process() {
           <div>
             <div className="section-label mb-6">Sürecimiz</div>
             <h2 className="section-title-dark">
-              Fikirlerinizi çalışan<br />ürünlere dönüştürüyoruz
+              Fikirden dijitale,<br />her adımda yanınızdayız.
             </h2>
           </div>
-          <p className="text-[17px] sm:text-[13px] text-secondary leading-relaxed max-w-xs">
-            Baştan sona şeffaf ve öngörülebilir bir iş süreciyle projenizi
-            zamanında ve beklentilerin ötesinde teslim ediyoruz.
+          <p className="text-[17px] sm:text-[13px] text-secondary leading-relaxed max-w-md">
+            İhtiyaçlarınızı anlayarak başlayan sürecimizi; güçlü tasarım, modern
+            teknoloji ve titiz bir geliştirme anlayışıyla hayata geçiriyoruz. Her
+            aşamada sizinle birlikte ilerliyor, markanıza değer katan dijital
+            deneyimler oluşturuyoruz.
           </p>
         </div>
       </div>

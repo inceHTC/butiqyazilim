@@ -146,7 +146,7 @@ export default function ContactPage() {
                 className="text-base leading-relaxed max-w-sm mb-12"
                 style={{ color: 'var(--color-light-secondary)' }}
               >
-                Fikirlerinizi gerçeğe dönüştürmek için sabırsızlanıyoruz. Formu doldurun, en geç 24 saat içinde dönüş yapalım.
+                Firmanızın web sitesi veya mobil uygulaması için birlikte çalışalım. Formu doldurun, en geç 24 saat içinde dönüş yapalım.
               </p>
 
               <ul className="border-t" style={{ borderColor: 'var(--color-light-border)' }}>
