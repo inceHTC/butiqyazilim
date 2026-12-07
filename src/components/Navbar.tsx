@@ -5,6 +5,7 @@ import WhatsAppIcon from './WhatsAppIcon';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { NAV_LINKS } from '../constants';
 import { Logo } from './Logo';
+import { WHATSAPP_URL } from '../lib/whatsapp';
 
 export default function Navbar() {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
@@ -126,7 +127,7 @@ export default function Navbar() {
         {/* Right side: phone + CTA */}
         <div className="hidden md:flex items-center gap-5 animate-fade-in" style={{ animationDelay: '240ms' }}>
           <a
-            href="https://wa.me/905367736242"
+            href={WHATSAPP_URL}
             target="_blank"
             rel="noopener noreferrer"
             className="flex items-center gap-2 text-[12px] text-secondary hover:text-primary transition-colors duration-200"
@@ -190,7 +191,7 @@ export default function Navbar() {
           })}
           <div className="mt-5 flex flex-col gap-3">
             <a
-              href="https://wa.me/905367736242"
+              href={WHATSAPP_URL}
               target="_blank"
               rel="noopener noreferrer"
               className="flex items-center justify-center gap-2 h-10 border border-border text-secondary text-[13px]"

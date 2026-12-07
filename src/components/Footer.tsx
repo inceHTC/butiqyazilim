@@ -4,6 +4,7 @@ import React from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { NAV_LINKS } from '../constants';
 import { Logo } from './Logo';
+import { WHATSAPP_URL } from '../lib/whatsapp';
 
 export default function Footer() {
   const navigate = useNavigate();
@@ -61,7 +62,7 @@ export default function Footer() {
                 Ücretsiz Görüşme Talep Et
               </Link>
               <a
-                href="https://wa.me/905367736242"
+                href={WHATSAPP_URL}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="h-12 px-8 text-[14px] font-medium inline-flex items-center justify-center gap-2 transition-colors duration-200 hover:text-primary"
@@ -169,7 +170,7 @@ export default function Footer() {
                 iletisim@butiqyazilim.com
               </a>
               <a
-                href="https://wa.me/905367736242"
+                href={WHATSAPP_URL}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="flex items-start gap-2.5 text-[17px] sm:text-[13px] transition-colors duration-200 hover:text-primary"

@@ -4,6 +4,7 @@ import { motion, AnimatePresence } from 'motion/react';
 import { Mail, MapPin, Send, Clock, CheckCircle2 } from 'lucide-react';
 import { db } from '../lib/firebase';
 import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
+import { WHATSAPP_URL } from '../lib/whatsapp';
 
 function WhatsAppIcon({ size = 24 }: { size?: number }) {
   return (
@@ -15,7 +16,7 @@ function WhatsAppIcon({ size = 24 }: { size?: number }) {
 
 const contactItems = [
   { icon: Mail, label: 'E-Posta', value: 'iletisim@butiqyazilim.com', href: 'mailto:iletisim@butiqyazilim.com' },
-  { icon: WhatsAppIcon, label: 'WhatsApp', value: 'WhatsApp ile yazın', href: 'https://wa.me/905367736242' },
+  { icon: WhatsAppIcon, label: 'WhatsApp', value: 'WhatsApp ile yazın', href: WHATSAPP_URL },
   { icon: MapPin, label: 'Ofis', value: 'Bahçelievler, İstanbul', href: null },
   { icon: Clock, label: 'Çalışma Saatleri', value: 'Pzt – Cum, 09:00 – 18:00', href: null },
 ];
@@ -195,7 +196,7 @@ export default function ContactPage() {
               {/* Quick action */}
               <div className="mt-8 flex flex-col gap-3">
                 <a
-                  href="https://wa.me/905367736242"
+                  href={WHATSAPP_URL}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="h-11 px-6 inline-flex items-center gap-2.5 text-[13px] font-semibold bg-[#25D366] text-white hover:opacity-90 transition-opacity"
