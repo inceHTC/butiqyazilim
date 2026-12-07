@@ -21,9 +21,21 @@ class ErrorBoundary extends Component<{ children: ReactNode }, { error: Error | 
   render() {
     if (this.state.error) {
       return (
-        <div style={{ color: '#fff', padding: '2rem', fontFamily: 'monospace' }}>
-          <h2>Bir hata oluştu</h2>
-          <pre style={{ fontSize: '12px', opacity: 0.6 }}>{(this.state.error as Error).message}</pre>
+        <div className="flex min-h-screen items-center justify-center bg-background px-6 py-20 text-primary">
+          <section className="w-full max-w-xl border border-border bg-surface p-8 sm:p-12" role="alert">
+            <span className="mb-5 block font-mono text-xs uppercase tracking-[0.2em] text-secondary">Butiq Yazılım</span>
+            <h1 className="mb-4 font-display text-3xl font-bold sm:text-4xl">Bir şeyler ters gitti.</h1>
+            <p className="mb-8 max-w-md text-base leading-relaxed text-secondary">
+              Sayfa beklenmedik bir sorunla karşılaştı. Yenileyip tekrar deneyin.
+            </p>
+            <button
+              type="button"
+              onClick={() => window.location.reload()}
+              className="inline-flex min-h-11 items-center justify-center bg-highlight px-6 font-semibold text-on-highlight transition-opacity hover:opacity-90"
+            >
+              Sayfayı yenile
+            </button>
+          </section>
         </div>
       );
     }

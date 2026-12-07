@@ -584,6 +584,41 @@ function Showcase({ projects }: { projects: FeaturedProject[] }) {
   });
   useMotionValueEvent(hinge, 'change', h => setIsClosed(h < -150));
 
+  /* Dokunmatik cihazlarda momentum kaydırması tüm projeleri tek hamlede
+     geçmesin diye, bölüm görünürken sayfaya zorunlu scroll-snap uygula.
+     Duraklar aşağıdaki işaretçilerle tanımlanır (scroll-snap-stop: always). */
+  useEffect(() => {
+    const mq = window.matchMedia('(pointer: coarse)');
+    const root = document.documentElement;
+    let on = false;
+    const update = () => {
+      const el = sectionRef.current;
+      if (!el) return;
+      const r = el.getBoundingClientRect();
+      const want =
+        mq.matches && !root.dataset.noSnap && r.top < window.innerHeight && r.bottom > 0;
+      if (want !== on) {
+        on = want;
+        root.style.scrollSnapType = want ? 'y mandatory' : '';
+      }
+    };
+    update();
+    window.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+    return () => {
+      window.removeEventListener('scroll', update);
+      window.removeEventListener('resize', update);
+      root.style.scrollSnapType = '';
+    };
+  }, []);
+
+  /* Snap durakları (scroll ilerlemesi cinsinden) */
+  const snapStops: number[] = [0, SLIDE_START];
+  for (let i = 1; i < count; i++) {
+    snapStops.push(SLIDE_START + (i / (count - 1)) * (SLIDE_END - SLIDE_START));
+  }
+  snapStops.push(1);
+
   const frameBg = 'linear-gradient(160deg, #3a3a3c 0%, #1c1c1e 50%, #2c2c2e 100%)';
   const edge = '0 0 0 1px rgba(255,255,255,0.12), inset 0 1px 0 rgba(255,255,255,0.08)';
   const current = projects[Math.min(active, projects.length - 1)];
@@ -595,6 +630,29 @@ function Showcase({ projects }: { projects: FeaturedProject[] }) {
       className="relative bg-background border-t border-border"
       style={{ height: `${160 + count * 55}vh` }}
     >
+      {/* Snap işaretçileri — yalnızca dokunmatikte snap etkin olduğunda iş görür.
+          Baştaki/sondaki işaretçiler bölüme giriş-çıkışın takılmamasını sağlar. */}
+      {[-1, ...snapStops].map((s, i) => (
+        <div
+          key={i}
+          aria-hidden
+          className="pointer-events-none"
+          style={{
+            position: 'absolute',
+            left: 0,
+            width: 1,
+            height: 1,
+            top: s < 0 ? '-100vh' : `calc((100% - 100vh) * ${s})`,
+            scrollSnapAlign: 'start',
+            scrollSnapStop: 'always',
+          }}
+        />
+      ))}
+      <div
+        aria-hidden
+        className="pointer-events-none"
+        style={{ position: 'absolute', left: 0, width: 1, height: 1, top: '100%', scrollSnapAlign: 'start' }}
+      />
       <div className="sticky top-0 h-screen overflow-hidden flex flex-col items-center justify-center">
         {/* Arka plan parıltısı */}
         <motion.div
@@ -822,7 +880,7 @@ function Showcase({ projects }: { projects: FeaturedProject[] }) {
         >
           <Link
             to="/projeler"
-            className="group flex items-center gap-2 text-[15px] sm:text-[13px] font-medium text-secondary hover:text-primary transition-colors"
+            className="group flex items-center gap-2 border-b border-highlight pb-1 text-[15px] sm:text-[13px] font-medium text-secondary hover:text-primary transition-colors"
           >
             Tüm projeleri gör
             <ArrowUpRight

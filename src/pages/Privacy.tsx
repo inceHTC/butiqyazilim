@@ -4,18 +4,35 @@ import { ArrowLeft } from 'lucide-react';
 import { useSEO } from '../hooks/useSEO';
 
 const sections = [
-  { title: '1. Veri Toplama', text: 'Butiq Yazılım olarak, hizmetlerimizi sağlamak ve iyileştirmek amacıyla yalnızca gerekli olan verileri topluyoruz. Bu veriler, iletişim formları aracılığıyla sağladığınız isim ve e-posta adresini içerebilir.' },
-  { title: '2. Veri Kullanımı', text: 'Toplanan bilgiler, taleplerinize yanıt vermek, projeleriniz hakkında bilgi sağlamak ve bültenimize kayıt olmanız durumunda güncellemeleri paylaşmak için kullanılır. Verileriniz asla üçüncü şahıslara satılmaz.' },
-  { title: '3. Çerezler', text: 'Web sitemiz deneyiminizi iyileştirmek için temel çerezler kullanabilir. Tarayıcı ayarlarınızdan çerez tercihlerinizi yönetebilirsiniz.' },
-  { title: '4. İletişim', text: 'Gizlilik politikamız hakkında sorularınız için iletisim@butiqyazilim.com adresi üzerinden bizimle iletişime geçebilirsiniz.' },
+  {
+    title: 'Veri sorumlusu',
+    text: '6698 sayılı Kişisel Verilerin Korunması Kanunu (KVKK) kapsamında veri sorumlusu Butiq Yazılım’dır. Kişisel verilerinizle ilgili taleplerinizi iletisim@butiqyazilim.com adresine iletebilirsiniz.',
+  },
+  {
+    title: 'İşlenen kişisel veriler ve amaçlar',
+    text: 'İletişim formu üzerinden ad soyad, e-posta adresi, seçtiğiniz hizmet ve mesajınız işlenir. Bu bilgiler; talebinizi değerlendirmek, size yanıt vermek, talep ettiğiniz hizmet hakkında görüşmek ve sözleşme öncesi süreçleri yürütmek amacıyla kullanılır.',
+  },
+  {
+    title: 'Hukuki sebep ve toplama yöntemi',
+    text: 'Veriler, web sitesindeki iletişim formunu sizin doldurmanızla elektronik ortamda doğrudan sizden elde edilir. Talebinizin sözleşme kurulmasına yönelik işlemler kapsamında değerlendirilmesi gereken durumlarda KVKK’nın 5. maddesinin 2. fıkrasının (c) bendi; talebin yanıtlanması ve iletişimin yürütülmesindeki meşru menfaat için gerekli olduğu durumlarda aynı fıkranın (f) bendi hukuki sebep olarak uygulanır.',
+  },
+  {
+    title: 'Aktarım ve saklama',
+    text: 'İletişim formu verileri, veri tabanında saklanır ve hizmetin sunulması için Google’ın Firebase/Cloud Firestore altyapısı tarafından işlenebilir. Altyapının sunucu konumu ve yurt dışına aktarım durumu kullanılan proje ayarlarına bağlıdır; yurt dışına aktarım gerçekleşiyorsa KVKK’nın 9. maddesindeki şartlar ve güvenceler uygulanmalıdır. Veriler, talebin sonuçlandırılması ve ilgili hukuki yükümlülüklerin yerine getirilmesi için gerekli süre boyunca saklanır; süre sonunda silinir, yok edilir veya anonim hale getirilir.',
+  },
+  {
+    title: 'KVKK kapsamındaki haklarınız',
+    text: 'KVKK’nın 11. maddesi uyarınca kişisel verilerinizin işlenip işlenmediğini öğrenme; işlenmişse bilgi talep etme; amacını ve amaca uygun kullanılıp kullanılmadığını öğrenme; aktarıldığı üçüncü kişileri bilme; eksik veya yanlış işlenmişse düzeltilmesini isteme; kanundaki şartlarla silinmesini veya yok edilmesini isteme; bu işlemlerin aktarılan üçüncü kişilere bildirilmesini isteme; otomatik analiz sonucu aleyhinize bir sonuç çıkmasına itiraz etme ve kanuna aykırı işleme nedeniyle zararın giderilmesini talep etme haklarına sahipsiniz. Başvurularınızı kimliğinizi doğrulamaya elverişli bilgiyle iletisim@butiqyazilim.com adresine iletebilirsiniz. Başvurular, mevzuattaki usul ve süreler içinde sonuçlandırılır.',
+  },
 ];
 
 export default function Privacy() {
   useSEO({
-    title: 'Gizlilik Politikası',
-    description: 'Butiq Yazılım gizlilik politikası. Kişisel verilerinizin nasıl toplandığı, kullanıldığı ve korunduğu hakkında bilgi edinin.',
+    title: 'Gizlilik ve KVKK Aydınlatma Metni',
+    description: 'Butiq Yazılım iletişim formunda işlenen kişisel veriler ve 6698 sayılı KVKK kapsamındaki haklarınız hakkında bilgi.',
     path: '/gizlilik',
   });
+
   return (
     <div className="min-h-screen bg-background">
       <div className="border-b border-border pt-28 pb-12 px-6">
@@ -35,34 +52,40 @@ export default function Privacy() {
               className="font-bold text-primary"
               style={{ fontSize: 'clamp(2rem, 5vw, 4rem)', letterSpacing: '-0.04em' }}
             >
-              Gizlilik Politikası
+              Gizlilik ve KVKK
             </motion.h1>
           </div>
+          <p className="mt-5 max-w-2xl text-sm leading-relaxed text-secondary">
+            Bu metin, iletişim formu aracılığıyla elde edilen kişisel veriler hakkında 6698 sayılı Kanun’un 10. maddesi kapsamında bilgilendirme amacı taşır.
+          </p>
         </div>
       </div>
 
       <div style={{ backgroundColor: 'var(--color-light)' }}>
         <div className="max-w-3xl mx-auto px-6 py-16">
           <div className="space-y-0 border-t" style={{ borderColor: 'var(--color-light-border)' }}>
-            {sections.map((s, i) => (
-              <motion.div
-                key={i}
+            {sections.map((section, index) => (
+              <motion.section
+                key={section.title}
                 initial={{ opacity: 0, y: 16 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true }}
-                transition={{ delay: i * 0.06, duration: 0.5 }}
+                transition={{ delay: index * 0.06, duration: 0.5 }}
                 className="py-8 border-b"
                 style={{ borderColor: 'var(--color-light-border)' }}
               >
-                <h2 className="text-[15px] font-bold mb-3" style={{ color: 'var(--color-light-text)' }}>
-                  {s.title}
+                <h2 className="text-base font-bold mb-3" style={{ color: 'var(--color-light-text)' }}>
+                  {section.title}
                 </h2>
                 <p className="text-[14px] leading-relaxed" style={{ color: 'var(--color-light-secondary)' }}>
-                  {s.text}
+                  {section.text}
                 </p>
-              </motion.div>
+              </motion.section>
             ))}
           </div>
+          <p className="mt-8 text-xs leading-relaxed" style={{ color: 'var(--color-light-secondary)' }}>
+            Son güncelleme: 7 Aralık 2026
+          </p>
         </div>
       </div>
     </div>

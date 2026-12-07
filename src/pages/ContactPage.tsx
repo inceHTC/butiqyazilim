@@ -27,7 +27,7 @@ const services = [
   'Diğer',
 ];
 
-function Field({ label, name, type, placeholder }: { label: string; name: string; type: string; placeholder: string }) {
+function Field({ label, name, type, placeholder, maxLength = 200 }: { label: string; name: string; type: string; placeholder: string; maxLength?: number }) {
   return (
     <div>
       <label
@@ -40,6 +40,7 @@ function Field({ label, name, type, placeholder }: { label: string; name: string
         required
         name={name}
         type={type}
+        maxLength={maxLength}
         placeholder={placeholder}
         className="w-full border px-4 py-3.5 text-[14px] outline-none transition-colors"
         style={{
@@ -71,16 +72,18 @@ export default function ContactPage() {
     if (!agreed) return;
     setFormState('submitting');
     const data = new FormData(e.currentTarget);
+    const str = (key: string, max: number) => String(data.get(key) ?? '').trim().slice(0, max);
     try {
       await addDoc(collection(db, 'contacts'), {
-        name: data.get('name'),
-        email: data.get('email'),
-        service: data.get('service'),
-        message: data.get('message'),
+        name: str('name', 200),
+        email: str('email', 320),
+        service: str('service', 200),
+        message: str('message', 5000),
         createdAt: serverTimestamp(),
       });
       setFormState('success');
-    } catch {
+    } catch (err) {
+      console.error('İletişim formu gönderilemedi:', err);
       setFormState('error');
     }
   };
@@ -258,7 +261,7 @@ export default function ContactPage() {
                   >
                     <div className="grid sm:grid-cols-2 gap-5">
                       <Field label="Ad Soyad" name="name" type="text" placeholder="Ahmet Yılmaz" />
-                      <Field label="E-posta" name="email" type="email" placeholder="ahmet@firma.com" />
+                      <Field label="E-posta" name="email" type="email" placeholder="ahmet@firma.com" maxLength={320} />
                     </div>
 
                     <div>
@@ -292,6 +295,7 @@ export default function ContactPage() {
                       <textarea
                         required
                         name="message"
+                        maxLength={5000}
                         rows={5}
                         placeholder="Projenizden kısaca bahsedin..."
                         className="w-full border px-4 py-3.5 text-[14px] outline-none transition-colors resize-none"
@@ -306,9 +310,12 @@ export default function ContactPage() {
                       />
                     </div>
 
-                    <label className="flex items-start gap-3 cursor-pointer group">
+                    <div className="flex items-start gap-3 cursor-pointer group">
                       <button
                         type="button"
+                        role="checkbox"
+                        aria-checked={agreed}
+                        aria-label="KVKK Aydınlatma Metni’ni okudum"
                         onClick={() => setAgreed(v => !v)}
                         className="mt-0.5 w-5 h-5 border flex items-center justify-center shrink-0 transition-colors"
                         style={{
@@ -324,9 +331,11 @@ export default function ContactPage() {
                         )}
                       </button>
                       <span className="text-[12px] leading-relaxed" style={{ color: 'var(--color-light-secondary)' }}>
-                        Gizlilik politikasını okudum ve verilerimin işlenmesini kabul ediyorum.
+                        <a href="/gizlilik" target="_blank" rel="noreferrer" className="font-semibold underline underline-offset-2 hover:text-[var(--color-light-text)]">
+                          KVKK Aydınlatma Metni’ni
+                        </a>{' '}okudum.
                       </span>
-                    </label>
+                    </div>
 
                     {formState === 'error' && (
                       <p className="text-[13px] text-center py-2 px-4 border" style={{ color: '#c0392b', borderColor: '#f5c6cb', background: '#fff5f5', borderRadius: '2px' }}>

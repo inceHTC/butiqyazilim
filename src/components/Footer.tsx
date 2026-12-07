@@ -192,7 +192,7 @@ export default function Footer() {
           style={{ borderTop: '1px solid var(--color-border)' }}
         >
           <p style={{ fontFamily: 'var(--font-mono)', fontSize: 11, color: 'rgba(138,136,128,0.3)', letterSpacing: '0.08em' }}>
-            © 2026 Butiq Yazılım. Tüm hakları saklıdır.
+            © 2026 Butiq Yazılım (Butik Yazılım). Tüm hakları saklıdır.
           </p>
           <div className="flex items-center gap-6" style={{ fontFamily: 'var(--font-mono)', fontSize: 11, color: 'rgba(138,136,128,0.3)' }}>
             <Link to="/gizlilik" className="hover:opacity-60 transition-opacity duration-200">

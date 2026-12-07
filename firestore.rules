@@ -8,7 +8,26 @@ service cloud.firestore {
 
     // Helpers
     function isSignedIn() { return request.auth != null; }
+    // Yetki kontrolü sunucu tarafında: yalnızca doğrulanmış admin e-postası yazabilir.
+    // AdminPanel.tsx içindeki ADMIN_EMAILS listesiyle aynı tutulmalı.
+    function isAdmin() {
+      return isSignedIn() &&
+             request.auth.token.email_verified == true &&
+             request.auth.token.email in ['ince.htce@gmail.com'];
+    }
     function isValidId(id) { return id is string && id.size() <= 128; }
+
+    // İletişim formu doğrulaması
+    function isValidContact(data) {
+      return data.keys().hasOnly(['name', 'email', 'service', 'message', 'createdAt']) &&
+             data.keys().hasAll(['name', 'email', 'message', 'createdAt']) &&
+             data.name is string && data.name.size() > 0 && data.name.size() <= 200 &&
+             data.email is string && data.email.size() <= 320 &&
+             data.email.matches('^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$') &&
+             (!data.keys().hasAny(['service']) || (data.service is string && data.service.size() <= 200)) &&
+             data.message is string && data.message.size() > 0 && data.message.size() <= 5000 &&
+             data.createdAt == request.time;
+    }
     
     // Project Validation
     function isValidProject(data) {
@@ -29,20 +48,26 @@ service cloud.firestore {
 
     match /projects/{projectId} {
       allow read: if true;
-      allow create: if isSignedIn() && isValidProject(request.resource.data) && isValidId(projectId);
-      allow update: if isSignedIn() && isValidProject(request.resource.data) && (
+      allow create: if isAdmin() && isValidProject(request.resource.data) && isValidId(projectId);
+      allow update: if isAdmin() && isValidProject(request.resource.data) && (
         request.resource.data.diff(resource.data).affectedKeys().hasOnly(['title', 'description', 'serviceId', 'image', 'images', 'tags', 'updatedAt', 'url'])
       );
-      allow delete: if isSignedIn();
+      allow delete: if isAdmin();
     }
 
     match /products/{productId} {
       allow read: if true;
-      allow create: if isSignedIn() && isValidProduct(request.resource.data);
-      allow update: if isSignedIn() && isValidProduct(request.resource.data) && (
+      allow create: if isAdmin() && isValidProduct(request.resource.data);
+      allow update: if isAdmin() && isValidProduct(request.resource.data) && (
         request.resource.data.diff(resource.data).affectedKeys().hasOnly(['title', 'description', 'category', 'image', 'images', 'features', 'url', 'updatedAt'])
       );
-      allow delete: if isSignedIn();
+      allow delete: if isAdmin();
+    }
+
+    // İletişim mesajları: herkes gönderebilir, yalnızca admin okuyup silebilir
+    match /contacts/{contactId} {
+      allow create: if isValidContact(request.resource.data);
+      allow read, delete: if isAdmin();
     }
   }
 }
