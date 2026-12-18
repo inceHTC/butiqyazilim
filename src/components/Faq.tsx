@@ -168,9 +168,9 @@ export default function Faq() {
 
             <div className="mt-6 space-y-5">
               {[
-                { label: 'Proje süresi', value: '1 hafta' },
+                { label: 'Proje takvimi', value: 'Kapsama göre belirlenir' },
                 { label: 'Ödeme modeli',  value: 'Milestone bazlı' },
-                { label: 'Destek',        value: 'Yayın sonrası dahil' },
+                { label: 'Destek',        value: 'Teklifte netleştirilir' },
               ].map(item => (
                 <div key={item.label} className="flex items-center justify-between py-3.5 border-b" style={{ borderColor: 'var(--color-light-border)' }}>
                   <span className="text-[17px] sm:text-[12px]" style={{ color: 'var(--color-light-secondary)' }}>{item.label}</span>

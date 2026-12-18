@@ -19,6 +19,8 @@ interface Project {
 
 export default function Projects() {
   const [dbProjects, setDbProjects] = useState<Project[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
 
   useEffect(() => {
     const fetchProjects = async () => {
@@ -36,8 +38,11 @@ export default function Projects() {
         );
 
         setDbProjects(data);
-      } catch {
-        setDbProjects([]);
+      } catch (error) {
+        console.error('Projeler Firestore’dan yüklenemedi:', error);
+        setLoadError(true);
+      } finally {
+        setLoading(false);
       }
     };
 
@@ -117,6 +122,16 @@ export default function Projects() {
               </Link>
             </motion.div>
 
+          </div>
+        ) : loading ? (
+          <div className="border border-border py-20 text-center" style={{ borderRadius: '2px' }}>
+            <p className="text-[17px] sm:text-[13px] text-secondary">Projeler yükleniyor...</p>
+          </div>
+        ) : loadError ? (
+          <div className="border border-border py-20 text-center" style={{ borderRadius: '2px' }}>
+            <p className="text-[17px] sm:text-[13px] text-secondary">
+              Projeler şu anda yüklenemedi. Lütfen daha sonra tekrar deneyin.
+            </p>
           </div>
         ) : (
           <motion.div

@@ -26,7 +26,7 @@ const VALUES = [
   },
   {
     title: 'Yayından sonra da yanınızda',
-    text: 'Site yayına girdiğinde iş bitmiyor. Güncelleme, bakım ve teknik destekle sürecin devamında da buradayız.',
+    text: 'Site yayına girdikten sonra da ihtiyaç duyduğunuz bakım ve teknik destek hizmetlerini proje kapsamına göre planlıyoruz.',
   },
 ];
 

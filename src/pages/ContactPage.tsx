@@ -150,7 +150,7 @@ export default function ContactPage() {
                 className="text-base leading-relaxed max-w-sm mb-12"
                 style={{ color: 'var(--color-light-secondary)' }}
               >
-                Firmanızın web sitesi veya mobil uygulaması için birlikte çalışalım. Formu doldurun, en geç 24 saat içinde dönüş yapalım.
+                Firmanızın web sitesi veya mobil uygulaması için birlikte çalışalım. Formu doldurun, en geç bir iş günü içinde dönüş yapalım.
               </p>
 
               <ul className="border-t" style={{ borderColor: 'var(--color-light-border)' }}>
@@ -240,7 +240,7 @@ export default function ContactPage() {
                       className="text-[14px] leading-relaxed max-w-xs mb-8"
                       style={{ color: 'var(--color-light-secondary)' }}
                     >
-                      Ekibimiz talebinizi inceleyip en kısa sürede sizinle iletişime geçecek.
+                      Ekibimiz talebinizi inceleyip en geç bir iş günü içinde sizinle iletişime geçecek.
                     </p>
                     <button
                       onClick={() => { setFormState('idle'); setAgreed(false); }}

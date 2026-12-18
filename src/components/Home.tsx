@@ -30,7 +30,7 @@ export default function Home() {
 
   return (
     <>
-      {/* 1 — Tam ekran slider */}
+      {/* 1 — Statik hero vitrini */}
       <Hero />
 
 

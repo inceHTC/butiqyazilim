@@ -18,6 +18,7 @@ export default function ProjectsPage() {
 
   const [dynamicProjects, setDynamicProjects] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -26,8 +27,9 @@ export default function ProjectsPage() {
         const q = query(collection(db, 'projects'), orderBy('createdAt', 'desc'));
         const snapshot = await getDocs(q);
         setDynamicProjects(snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() })));
-      } catch {
-        // fallback
+      } catch (error) {
+        console.error('Projeler Firestore’dan yüklenemedi:', error);
+        setLoadError(true);
       } finally {
         setLoading(false);
       }
@@ -82,6 +84,15 @@ export default function ProjectsPage() {
           {loading ? (
             <div className="py-20 text-center" style={{ color: 'var(--color-light-secondary)' }}>
               <p className="font-mono text-[12px] uppercase tracking-[0.2em]">Yükleniyor...</p>
+            </div>
+          ) : loadError && dynamicProjects.length === 0 && STATIC_PROJECTS.length === 0 ? (
+            <div
+              className="py-24 text-center border"
+              style={{ borderColor: 'var(--color-light-border)', borderRadius: '2px' }}
+            >
+              <p className="text-[14px]" style={{ color: 'var(--color-light-secondary)' }}>
+                Projeler şu anda yüklenemedi. Lütfen daha sonra tekrar deneyin.
+              </p>
             </div>
           ) : allProjects.length > 0 ? (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-14">

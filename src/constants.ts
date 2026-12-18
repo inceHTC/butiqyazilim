@@ -2,10 +2,6 @@ import {
   ShoppingBag, 
   User, 
   Building2, 
-  Code2,
-  Cpu,
-  MonitorSmartphone,
-  Zap,
   Smartphone
 } from 'lucide-react';
 
@@ -56,24 +52,22 @@ export const SERVICES = [
 
 export const PROCESS = [
   {
-    title: 'Planlama',
-    description: 'İhtiyaçlarınızı beraber belirliyor ve nasıl bir yol izleyeceğimizi konuşuyoruz.',
-    icon: MonitorSmartphone
+    title: 'Keşif ve planlama',
+    description: 'Hedefinizi, kullanıcılarınızı ve projenin kapsamını birlikte netleştiriyoruz.',
+    image: '/designer.jpg',
+    imageAlt: 'Arayüz taslakları üzerinde çalışan tasarımcı'
   },
   {
-    title: 'Arayüz Çalışması',
-    description: 'Sitenizin nasıl görüneceğine dair şablon tasarımlar hazırlıyoruz.',
-    icon: Cpu
+    title: 'Tasarım ve geliştirme',
+    description: 'Markanıza uygun arayüzü tasarlayıp tüm cihazlara uyumlu şekilde geliştiriyoruz.',
+    image: '/webdesg2.jpg',
+    imageAlt: 'Arayüz tasarımı ve dijital ürün geliştirme çalışması'
   },
   {
-    title: 'Kodlama Süreci',
-    description: 'Tasarımı güncel teknolojilerle çalışan bir yapıya dönüştürüyoruz.',
-    icon: Code2
-  },
-  {
-    title: 'Destek ve Yayın',
-    description: 'Sitenizi yayına alıyor, sonrasında gerekli teknik desteği sağlıyoruz.',
-    icon: Zap
+    title: 'Yayın ve destek',
+    description: 'Son kontrolleri tamamlayıp projenizi yayına alıyor, yayın sonrası destek kapsamını teklifinizde netleştiriyoruz.',
+    image: '/hosting.jpg',
+    imageAlt: 'Web hosting ve yayın altyapısı'
   }
 ];
 
@@ -87,11 +81,11 @@ export const PROJECTS = [
 export const FAQS = [
   {
     question: 'Bir projenin tamamlanma süresi nedir?',
-    answer: 'Projenin kapsamına bağlı olarak değişkenlik gösterse de, kurumsal web sitelerini genellikle en geç 1 hafta, e-ticaret çözümlerini ise en geç 2 hafta içinde tamamlıyoruz.'
+    answer: 'Süre proje kapsamına göre değişir. Standart kurumsal siteler yaklaşık 1 hafta, e-ticaret projeleri yaklaşık 2 hafta sürer. Net takvimi, ihtiyaçları belirledikten sonra işe başlamadan önce paylaşırız.'
   },
   {
     question: 'Süreç bittikten sonra destek veriyor musunuz?',
-    answer: 'Evet, yayın sonrası teknik destek ve bakım hizmetlerimizle her zaman yanınızdayız. Sitenizin güncel ve güvenli kalmasını sağlıyoruz.'
+    answer: 'Yayın sonrası destek sağlıyoruz. Destek süresi ve kapsamını proje teklifinde netleştiriyoruz; bakım ve güncelleme ihtiyaçlarını da buna göre planlıyoruz.'
   },
   {
     question: 'Tasarımlar mobil uyumlu mu?',

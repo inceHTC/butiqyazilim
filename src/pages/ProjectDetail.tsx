@@ -160,7 +160,7 @@ export default function ProjectDetail() {
   useSEO({
     title: service ? service.title : 'Hizmet Detayı',
     description: service
-      ? `${service.details} Butiq Yazılım ile profesyonel ${service.title.toLowerCase()} hizmetleri. İstanbul merkezli, hızlı teslimat.`
+      ? `${service.details} Butiq Yazılım ile profesyonel ${service.title.toLowerCase()} hizmetleri. İstanbul merkezli ekibimizle proje kapsamını birlikte belirleyin.`
       : 'Butiq Yazılım web tasarım ve yazılım geliştirme hizmet detayları.',
     path: `/hizmet/${serviceId}`,
     image: service?.image ? `https://butiqyazilim.com.tr${service.image}` : undefined,

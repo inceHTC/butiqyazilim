@@ -24,7 +24,7 @@ service cloud.firestore {
              data.name is string && data.name.size() > 0 && data.name.size() <= 200 &&
              data.email is string && data.email.size() <= 320 &&
              data.email.matches('^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$') &&
-             (!data.keys().hasAny(['service']) || (data.service is string && data.service.size() <= 200)) &&
+             (!data.keys().hasAny(['service']) || (data['service'] is string && data['service'].size() <= 200)) &&
              data.message is string && data.message.size() > 0 && data.message.size() <= 5000 &&
              data.createdAt == request.time;
     }
@@ -35,7 +35,7 @@ service cloud.firestore {
              data.title is string && data.title.size() <= 200 &&
              data.serviceId is string && data.serviceId.size() <= 100 &&
              data.image is string && data.image.size() <= 1000 &&
-             (!data.keys().contains('url') || (data.url is string && data.url.size() <= 1000));
+             (!data.keys().hasAny(['url']) || (data.url is string && data.url.size() <= 1000));
     }
 
     // Product Validation
@@ -43,7 +43,7 @@ service cloud.firestore {
       return data.keys().hasAll(['title', 'image']) &&
              data.title is string && data.title.size() <= 200 &&
              data.image is string && data.image.size() <= 1000 &&
-             (!data.keys().contains('url') || (data.url is string && data.url.size() <= 1000));
+             (!data.keys().hasAny(['url']) || (data.url is string && data.url.size() <= 1000));
     }
 
     match /projects/{projectId} {
