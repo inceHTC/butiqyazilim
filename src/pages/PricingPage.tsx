@@ -227,61 +227,6 @@ export default function PricingPage() {
         </div>
       </section>
 
-      {/* Solution comparison */}
-      <section>
-        <div className="max-w-7xl mx-auto px-6 py-20 md:py-28">
-          <Reveal>
-            <div className="section-label mb-7">Çözüm seçenekleri</div>
-            <h2 className="section-title-dark max-w-3xl">İhtiyacınıza göre sizi için tasarlanan çözüm.</h2>
-          </Reveal>
-
-          <div className="mt-12 grid md:grid-cols-2 border-t border-b" style={{ borderColor: 'var(--color-border)' }}>
-            {[
-              {
-                number: '01',
-                title: 'Özel web tasarım',
-                price: '25.000 TL',
-                text: 'Markanıza özel arayüz, sayfa yapısı ve fonksiyonlar için sıfırdan tasarım.',
-                link: '/iletisim',
-                featured: true,
-              },
-              {
-                number: '02',
-                title: 'Özel yazılım',
-                price: '50.000 TL',
-                text: 'Panel, web uygulaması veya CRM gibi sıfırdan geliştirilmesi gereken işler için.',
-                link: '/iletisim',
-              },
-            ].map((item, i) => (
-              <Reveal key={item.title} delay={i * 0.06}>
-                <Link
-                  to={item.link}
-                  className={`block h-full p-7 md:min-h-[330px] ${i > 0 ? 'border-t md:border-t-0 md:border-l' : ''}`}
-                  style={{
-                    borderColor: 'var(--color-border)',
-                    background: item.featured ? 'var(--color-highlight)' : 'transparent',
-                    color: item.featured ? 'var(--color-on-highlight)' : 'var(--color-primary)',
-                  }}
-                >
-                  <p className="font-mono text-[9px] uppercase tracking-[0.18em] mb-10 opacity-60">{item.number}</p>
-                  <h3 className="font-display text-[20px] font-bold mb-3">{item.title}</h3>
-                  <p
-                    className="text-[13px] leading-[1.75] mb-8"
-                    style={{ color: item.featured ? 'rgba(15,15,14,0.72)' : 'var(--color-secondary)' }}
-                  >
-                    {item.text}
-                  </p>
-                  <p className="font-condensed text-[34px] font-bold leading-none">{item.price}<span className="text-[13px] ml-1 opacity-60">den başlar</span></p>
-                  <div className="mt-8 flex items-center gap-2 text-[12px] font-semibold">
-                    İncele <ArrowUpRight size={13} />
-                  </div>
-                </Link>
-              </Reveal>
-            ))}
-          </div>
-        </div>
-      </section>
-
       {/* Related projects */}
       <section style={{ backgroundColor: 'var(--color-light)' }}>
         <div className="max-w-7xl mx-auto px-6 py-20 md:py-28">
