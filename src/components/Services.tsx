@@ -52,7 +52,12 @@ export default function Services() {
             className="text-[18px] sm:text-[14px] leading-relaxed max-w-xs"
             style={{ color: 'var(--color-light-secondary)' }}
           >
-            İşini özenle yapan bir butik stüdyonun elinden çıkan pratik dijital çözümler.
+            İyi fikirler,
+            <br />
+            güçlü dijital deneyimler.
+            <br />
+            <br />
+            Tasarım ve teknolojiyi bir araya getirerek markalar için etkileyici dijital çözümler geliştiriyoruz.
           </motion.p>
         </div>
 

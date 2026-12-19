@@ -7,6 +7,7 @@ const Process = lazy(() => import('./Process'));
 const Projects = lazy(() => import('./Projects'));
 const FoldPhoneShowcase = lazy(() => import('./FoldPhoneShowcase'));
 const Faq = lazy(() => import('./Faq'));
+const PricingPreview = lazy(() => import('./PricingPreview'));
 
 function Placeholder({ light = false }: { light?: boolean }) {
   return (
@@ -41,14 +42,19 @@ export default function Home() {
         </Suspense>
       </div>
 
+      {/* 3 — Katlanabilir telefon vitrini: projeler telefonda */}
+      <Suspense fallback={<Placeholder />}>
+        <FoldPhoneShowcase />
+      </Suspense>
+
       {/* 4 — Süreç (koyu) */}
       <Suspense fallback={<Placeholder />}>
         <Process />
       </Suspense>
 
-      {/* 5 — Katlanabilir telefon vitrini: projeler telefonda */}
-      <Suspense fallback={<Placeholder />}>
-        <FoldPhoneShowcase />
+      {/* 5 — Fiyat özeti (krem) */}
+      <Suspense fallback={<Placeholder light />}>
+        <PricingPreview />
       </Suspense>
 
       {/* 6 — Projeler (koyu) */}

@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from 'motion/react';
 import { PROJECTS as STATIC_PROJECTS, SERVICES } from '../constants';
 import { db } from '../lib/firebase';
 import { collection, query, where, getDocs } from 'firebase/firestore';
-import { ArrowLeft, ExternalLink, X, Maximize2, ChevronLeft, ChevronRight } from 'lucide-react';
+import { ArrowLeft, ArrowUpRight, ExternalLink, X, Maximize2, ChevronLeft, ChevronRight, Check } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import PhoneFrame from '../components/PhoneFrame';
 import { useSEO } from '../hooks/useSEO';
@@ -19,9 +19,67 @@ interface Project {
   url: string;
 }
 
+const SERVICE_INFO: Record<string, {
+  eyebrow: string;
+  headline: string;
+  intro: string;
+  suitable: string[];
+  features: string[];
+  benefits: string[];
+  process: string[];
+  price: string;
+  priceNote: string;
+}> = {
+  'e-commerce': {
+    eyebrow: 'E-ticaret sitesi kurulumu',
+    headline: 'Ürünlerinizi güvenle, kolayca satabileceğiniz mağaza.',
+    intro: 'Markanıza özel, mobil uyumlu ve yönetimi kolay bir e-ticaret sitesi. Ürün, stok, ödeme ve sipariş süreçlerini tek sistemde topluyoruz.',
+    suitable: ['Ürün satmak isteyen işletmeler', 'Yeni başlayan girişimler', 'Mağazasını dijitale taşıyan markalar', 'Çoklu kategori ve varyant ihtiyacı olan firmalar'],
+    features: ['Ürün ve kategori yönetimi', 'Kargo ve ödeme entegrasyonları', 'Stok ve sipariş takibi', 'İndirim ve kampanya sistemi', 'Mobil uyumlu ödeme akışı', 'Teknik SEO ve ürün sayfaları'],
+    benefits: ['24 saat satış kanalı', 'Kolay ürün ve stok yönetimi', 'Güvenli ödeme deneyimi', 'Ölçülebilir satış verileri'],
+    process: ['İhtiyaç ve ürün analizi', 'Mağaza tasarımı ve geliştirme', 'Ödeme testleri, eğitim ve yayın'],
+    price: '30.000 TL',
+    priceNote: 'Ürün sayısı, ödeme entegrasyonları ve özel özelliklere göre değişir.',
+  },
+  corporate: {
+    eyebrow: 'Kurumsal web tasarımı',
+    headline: 'Kurumsal markanızı güçlü ve güvenilir anlatan site.',
+    intro: 'İşinizi, hizmetlerinizi ve marka değerlerinizi dijitalde profesyonel şekilde sunan; marka kimliğine özel ve mobil uyumlu bir kurumsal web sitesi.',
+    suitable: ['Şirketler ve markalar', 'Hizmet sağlayıcı firmalar', 'B2B işletmeler', 'Kurumsal yeniden yapılanan şirketler'],
+    features: ['Markaya özel UI/UX tasarımı', 'Kurumsal sayfa ve içerik yapısı', 'İletişim ve teklif formları', 'İçerik yönetim sistemi', 'Teknik SEO altyapısı', 'Hız ve güvenlik optimizasyonu'],
+    benefits: ['Güven veren kurumsal görünüm', 'Hizmetlerin anlaşılır sunumu', 'Daha fazla teklif ve iletişim', 'Kolay içerik güncelleme'],
+    process: ['İhtiyaç ve marka analizi', 'Arayüz tasarımı ve geliştirme', 'İçerik, test, eğitim ve yayın'],
+    price: '25.000 TL',
+    priceNote: 'Sayfa sayısı, içerik kapsamı ve entegrasyonlara göre değişir.',
+  },
+  personal: {
+    eyebrow: 'Kişisel web sitesi',
+    headline: 'Kendinizi ve çalışmanızı etkili biçimde anlatın.',
+    intro: 'Portfolyo, özgeçmiş, projeler ve iletişim bilgileriniz için markalaşmaya destek olan sade, özgün ve hızlı bir kişisel web sitesi.',
+    suitable: ['Serbest çalışanlar', 'Tasarımcılar ve geliştiriciler', 'Danışmanlar', 'Akademisyenler ve yaratıcı profesyoneller'],
+    features: ['Kişisel marka ve renk uyarlaması', 'Proje ve portfolyo alanları', 'Özgeçmiş ve hizmet sayfaları', 'İletişim ve sosyal medya bağlantıları', 'Mobil uyumlu tasarım', 'Temel SEO yapılandırması'],
+    benefits: ['Profesyonel dijital kimlik', 'Proje ve deneyimleri tek yerde sunma', 'Kolay paylaşılabilir portfolyo', 'Potansiyel müşteriye ulaşma'],
+    process: ['Profil ve hedef analizi', 'Benzersiz tasarım ve içerik yapılandırması', 'Yayın, teslim ve kısa eğitim'],
+    price: '10.000 TL',
+    priceNote: 'Sayfa, portfolyo ve özel özelliklere göre değişir.',
+  },
+  'mobile-dev': {
+    eyebrow: 'Mobil çözümler',
+    headline: 'Mağazanızı cebinize taşıyan mobil çözümler.',
+    intro: 'Mevcut e-ticaret siteniz için mobil uygulama yapabilir ya da sıfırdan özel bir e-ticaret uygulaması geliştirebiliriz. Ürün, ödeme, sipariş ve müşteri süreçlerini mobil odaklı ve güvenli biçimde tasarlıyoruz.',
+    suitable: ['E-ticaret mağazaları', 'Mobil satış kanalı isteyen markalar', 'Sıfırdan uygulamalı mağaza kurmak isteyen girişimler', 'Operasyonlarını mobilden yönetmek isteyen firmalar'],
+    features: ['Android ve iOS desteği', 'Ana sayfa', 'Ürün listeleme', 'Ürün detay sayfası', 'Kategori sayfaları', 'Sepet', 'Temel API entegrasyonu', 'Mevcut veya sıfırdan e-ticaret uygulaması', 'Mobil test, mağaza yayımlama ve destek'],
+    benefits: ['Cebinden kolay satış deneyimi', 'Markaya özel mobil mağaza', 'Mevcut stok ve siparişlerle senkron çalışma', 'Genişletilebilir ve ölçeklenebilir altyapı'],
+    process: ['İhtiyaç, platform ve mevcut sistem analizi', 'Mobil tasarım, geliştirme ve entegrasyon', 'Cihaz testleri, mağaza yayımlama ve destek'],
+    price: '50.000 TL',
+    priceNote: 'Platform, ekran, entegrasyon ve özel fonksiyonlara göre değişir.',
+  },
+};
+
 function PhoneMockup({ src, onZoom, onPrev, onNext, hasMultiple }: {
   src: string; onZoom: () => void; onPrev: () => void; onNext: () => void; hasMultiple: boolean;
 }) {
+  const serviceId = '';
   return (
     <div className="relative flex items-center justify-center select-none" style={{ padding: '0 48px' }}>
       {hasMultiple && (
@@ -47,6 +105,124 @@ function PhoneMockup({ src, onZoom, onPrev, onNext, hasMultiple }: {
           </motion.div>
         </AnimatePresence>
       </div>
+
+      {(() => {
+        const info = SERVICE_INFO[serviceId || ''];
+        if (!info) return null;
+        return (
+          <section style={{ backgroundColor: 'var(--color-light)' }}>
+            <div className="max-w-7xl mx-auto px-6 py-20 md:py-28">
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, margin: '-70px' }}
+                transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
+                className="grid lg:grid-cols-[0.7fr_1.3fr] gap-10 lg:gap-16"
+              >
+                <div>
+                  <div className="section-label-light mb-6">{info.eyebrow}</div>
+                  <h2
+                    className="font-bold leading-[1.02]"
+                    style={{
+                      fontFamily: 'var(--font-display)',
+                      color: 'var(--color-light-text)',
+                      fontSize: 'clamp(2rem, 4vw, 3.5rem)',
+                      letterSpacing: '-0.045em',
+                    }}
+                  >
+                    {info.headline}
+                  </h2>
+                </div>
+                <div>
+                  <p className="text-[16px] leading-[1.8]" style={{ color: 'var(--color-light-secondary)' }}>
+                    {info.intro}
+                  </p>
+                  <div className="mt-8 grid sm:grid-cols-2 border-t border-l" style={{ borderColor: 'var(--color-light-border)' }}>
+                    {info.features.map(feature => (
+                      <div
+                        key={feature}
+                        className="flex items-center gap-2.5 border-b border-r px-4 py-4 text-[13px]"
+                        style={{ borderColor: 'var(--color-light-border)', color: 'var(--color-light-text)' }}
+                      >
+                        <Check size={14} style={{ color: 'var(--color-highlight)' }} strokeWidth={2.4} />
+                        {feature}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </motion.div>
+
+              <div className="mt-16 grid md:grid-cols-2 gap-5">
+                <motion.article
+                  initial={{ opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+                  className="border p-7 sm:p-9"
+                  style={{ borderColor: 'var(--color-light-border)', borderRadius: '16px', background: '#fff' }}
+                >
+                  <p className="font-mono text-[9px] uppercase tracking-[0.18em] mb-6" style={{ color: 'var(--color-light-secondary)' }}>Kimler için uygun?</p>
+                  <h3 className="font-display text-[24px] font-bold mb-6" style={{ color: 'var(--color-light-text)' }}>Bu hizmet size uygun olabilir.</h3>
+                  <ul className="space-y-3">
+                    {info.suitable.map(item => (
+                      <li key={item} className="flex items-center gap-3 text-[14px]" style={{ color: 'var(--color-light-secondary)' }}>
+                        <Check size={15} style={{ color: 'var(--color-highlight)' }} strokeWidth={2.4} />
+                        {item}
+                      </li>
+                    ))}
+                  </ul>
+                </motion.article>
+
+                <motion.article
+                  initial={{ opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ duration: 0.6, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
+                  className="border p-7 sm:p-9"
+                  style={{ borderColor: 'var(--color-light-border)', borderRadius: '16px', background: '#fff' }}
+                >
+                  <p className="font-mono text-[9px] uppercase tracking-[0.18em] mb-6" style={{ color: 'var(--color-light-secondary)' }}>Kazandırdıkları</p>
+                  <h3 className="font-display text-[24px] font-bold mb-6" style={{ color: 'var(--color-light-text)' }}>İşinizde neyi değiştirir?</h3>
+                  <ul className="space-y-3">
+                    {info.benefits.map(item => (
+                      <li key={item} className="flex items-center gap-3 text-[14px]" style={{ color: 'var(--color-light-secondary)' }}>
+                        <Check size={15} style={{ color: 'var(--color-highlight)' }} strokeWidth={2.4} />
+                        {item}
+                      </li>
+                    ))}
+                  </ul>
+                </motion.article>
+              </div>
+
+              <div className="mt-16 grid lg:grid-cols-[1.25fr_0.75fr] gap-8 items-stretch">
+                <div className="border-t border-b" style={{ borderColor: 'var(--color-light-border)' }}>
+                  {info.process.map((step, i) => (
+                    <div key={step} className="grid grid-cols-[56px_1fr] items-center border-b py-5" style={{ borderColor: 'var(--color-light-border)' }}>
+                      <span className="font-mono text-[10px] tracking-[0.16em]" style={{ color: 'var(--color-light-secondary)' }}>
+                        {String(i + 1).padStart(2, '0')}
+                      </span>
+                      <h3 className="text-[15px] font-semibold" style={{ color: 'var(--color-light-text)' }}>{step}</h3>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="p-7 sm:p-9" style={{ background: 'var(--color-highlight)', color: 'var(--color-on-highlight)', borderRadius: '16px' }}>
+                  <p className="font-mono text-[9px] uppercase tracking-[0.18em] mb-4 opacity-65">Başlangıç fiyatı</p>
+                  <p className="font-condensed text-[44px] font-bold leading-none">{info.price}</p>
+                  <p className="mt-5 text-[13px] leading-[1.7] opacity-75">{info.priceNote}</p>
+                  <Link
+                    to="/iletisim"
+                    className="mt-7 h-11 px-5 inline-flex items-center justify-between gap-6 text-[12px] font-semibold"
+                    style={{ background: 'var(--color-on-highlight)', color: 'var(--color-highlight)', borderRadius: '2px' }}
+                  >
+                    Teklif alın <ArrowUpRight size={14} />
+                  </Link>
+                </div>
+              </div>
+            </div>
+          </section>
+        );
+      })()}
 
       {hasMultiple && (
         <button
@@ -148,8 +324,9 @@ function MobileProjectCard({ project, onLightbox }: { project: Project; onLightb
   );
 }
 
-export default function ProjectDetail() {
-  const { serviceId } = useParams();
+export default function ProjectDetail({ forcedServiceId }: { forcedServiceId?: string } = {}) {
+  const { serviceId: routeServiceId } = useParams();
+  const serviceId = forcedServiceId || routeServiceId;
   const [dynamicProjects, setDynamicProjects] = useState<Project[]>([]);
   const [loading, setLoading] = useState(true);
   const [selectedImage, setSelectedImage] = useState<string | null>(null);
@@ -295,9 +472,204 @@ export default function ProjectDetail() {
         </div>
       </div>
 
+      {/* Kurumsal web tasarım — bilgilendirme kartları */}
+      {serviceId === 'corporate' && (
+        <section style={{ backgroundColor: 'var(--color-light)' }}>
+          <div className="max-w-7xl mx-auto px-6 py-20 md:py-28">
+            <div className="grid md:grid-cols-2 gap-5">
+              <motion.article
+                initial={{ opacity: 0, y: 24 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, margin: '-60px' }}
+                transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
+                className="border p-7 sm:p-10 md:min-h-[430px]"
+                style={{
+                  borderColor: 'var(--color-light-border)',
+                  borderRadius: '18px',
+                  backgroundColor: '#fff',
+                }}
+              >
+                <span
+                  className="inline-flex h-10 w-10 items-center justify-center rounded-full font-mono text-[11px]"
+                  style={{ background: 'var(--color-light-text)', color: 'white' }}
+                >
+                  01
+                </span>
+                <h2
+                  className="mt-7 font-bold leading-[1.05]"
+                  style={{
+                    fontFamily: 'var(--font-display)',
+                    color: 'var(--color-light-text)',
+                    fontSize: 'clamp(1.8rem, 3vw, 2.5rem)',
+                    letterSpacing: '-0.04em',
+                  }}
+                >
+                  Kurumsal Web
+                  <br />
+                  Tasarım Nedir?
+                </h2>
+                <p
+                  className="mt-6 max-w-xl text-[15px] leading-[1.85]"
+                  style={{ color: 'var(--color-light-secondary)' }}
+                >
+                  Kurumsal web tasarım, işletmenin hizmetlerini, değerlerini ve marka kimliğini dijital ortamda
+                  profesyonel şekilde sunan stratejik bir çalışma ve geliştirme sürecidir. Güçlü bir kurumsal site;
+                  müşterilerle güvene dayalı iletişim kurar, markanızı anlaşılır gösterir ve hedef kitleyle
+                  aranızdaki mesafeyi azaltır. Butiq Yazılım olarak tasarımı sektörünüzün ihtiyaçlarına, marka
+                  karakterinize ve kullanıcı deneyimine göre planlıyoruz.
+                </p>
+              </motion.article>
+
+              <motion.article
+                initial={{ opacity: 0, y: 24 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, margin: '-60px' }}
+                transition={{ duration: 0.65, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
+                className="border p-7 sm:p-10 md:min-h-[430px]"
+                style={{
+                  borderColor: 'var(--color-light-border)',
+                  borderRadius: '18px',
+                  backgroundColor: '#fff',
+                }}
+              >
+                <span
+                  className="inline-flex h-10 w-10 items-center justify-center rounded-full font-mono text-[11px]"
+                  style={{ background: 'var(--color-light-text)', color: 'white' }}
+                >
+                  02
+                </span>
+                <h2
+                  className="mt-7 font-bold leading-[1.05]"
+                  style={{
+                    fontFamily: 'var(--font-display)',
+                    color: 'var(--color-light-text)',
+                    fontSize: 'clamp(1.8rem, 3vw, 2.5rem)',
+                    letterSpacing: '-0.04em',
+                  }}
+                >
+                  Firma Web Sitesi
+                  <br />
+                  Özellikleri
+                </h2>
+                <p
+                  className="mt-6 max-w-xl text-[15px] leading-[1.85]"
+                  style={{ color: 'var(--color-light-secondary)' }}
+                >
+                  Dijital kimliğinizin ve marka güvenilirliğinizin güçlü görünmesi için web sitenizin profesyonel,
+                  hızlı ve kolay kullanılabilir olması gerekir. Marka kimliğine özel tasarım, mobil uyumlu yapı,
+                  anlaşılır hizmet sayfaları, güvenli iletişim formu, teknik SEO altyapısı ve yönetilebilir içerik
+                  sistemi kurumsal sitenin temel unsurlarındandır.
+                </p>
+              </motion.article>
+            </div>
+          </div>
+        </section>
+      )}
+
+      {(() => {
+        const info = SERVICE_INFO[serviceId || ''];
+        if (!info) return null;
+        return (
+          <section style={{ backgroundColor: 'var(--color-light)' }}>
+            <div className="max-w-7xl mx-auto px-6 py-20 md:py-28">
+              <div className="grid lg:grid-cols-[0.7fr_1.3fr] gap-10 lg:gap-16">
+                <div>
+                  <div className="section-label-light mb-6">{info.eyebrow}</div>
+                  <h2
+                    className="font-bold leading-[1.02]"
+                    style={{ fontFamily: 'var(--font-display)', color: 'var(--color-light-text)', fontSize: 'clamp(2rem,4vw,3.5rem)', letterSpacing: '-0.045em' }}
+                  >
+                    {info.headline}
+                  </h2>
+                </div>
+                <div>
+                  <p className="text-[16px] leading-[1.8]" style={{ color: 'var(--color-light-secondary)' }}>{info.intro}</p>
+                  <div className="mt-8 grid sm:grid-cols-2 border-t border-l" style={{ borderColor: 'var(--color-light-border)' }}>
+                    {info.features.map(feature => (
+                      <div key={feature} className="flex items-center gap-2.5 border-b border-r px-4 py-4 text-[13px]" style={{ borderColor: 'var(--color-light-border)', color: 'var(--color-light-text)' }}>
+                        <Check size={14} style={{ color: 'var(--color-highlight)' }} strokeWidth={2.4} />
+                        {feature}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              <div className="mt-16 grid md:grid-cols-2 gap-5">
+                {[
+                  { label: 'Kimler için uygun?', title: 'Bu hizmet size uygun olabilir.', items: info.suitable },
+                  { label: 'Kazandırdıkları', title: 'İşinizde neyi değiştirir?', items: info.benefits },
+                ].map(card => (
+                  <article key={card.label} className="border p-7 sm:p-9" style={{ borderColor: 'var(--color-light-border)', borderRadius: '16px', background: '#fff' }}>
+                    <p className="font-mono text-[9px] uppercase tracking-[0.18em] mb-6" style={{ color: 'var(--color-light-secondary)' }}>{card.label}</p>
+                    <h3 className="font-display text-[24px] font-bold mb-6" style={{ color: 'var(--color-light-text)' }}>{card.title}</h3>
+                    <ul className="space-y-3">
+                      {card.items.map(item => (
+                        <li key={item} className="flex items-center gap-3 text-[14px]" style={{ color: 'var(--color-light-secondary)' }}>
+                          <Check size={15} style={{ color: 'var(--color-highlight)' }} strokeWidth={2.4} />
+                          {item}
+                        </li>
+                      ))}
+                    </ul>
+                  </article>
+                ))}
+              </div>
+
+              <div className="mt-16 grid lg:grid-cols-[1.25fr_0.75fr] gap-8 items-stretch">
+                <div className="border-t border-b" style={{ borderColor: 'var(--color-light-border)' }}>
+                  {info.process.map((step, i) => (
+                    <div key={step} className="grid grid-cols-[56px_1fr] items-center border-b py-5" style={{ borderColor: 'var(--color-light-border)' }}>
+                      <span className="font-mono text-[10px] tracking-[0.16em]" style={{ color: 'var(--color-light-secondary)' }}>{String(i + 1).padStart(2, '0')}</span>
+                      <h3 className="text-[15px] font-semibold" style={{ color: 'var(--color-light-text)' }}>{step}</h3>
+                    </div>
+                  ))}
+                </div>
+                <div className="p-7 sm:p-9" style={{ background: 'var(--color-highlight)', color: 'var(--color-on-highlight)', borderRadius: '16px' }}>
+                  <p className="font-mono text-[9px] uppercase tracking-[0.18em] mb-4 opacity-65">Başlangıç fiyatı</p>
+                  <p className="font-condensed text-[44px] font-bold leading-none">{info.price}</p>
+                  <p className="mt-5 text-[13px] leading-[1.7] opacity-75">{info.priceNote}</p>
+                  <Link
+                    to="/iletisim"
+                    className="mt-7 h-11 px-5 inline-flex items-center justify-between gap-6 text-[12px] font-semibold"
+                    style={{ background: 'var(--color-on-highlight)', color: 'var(--color-highlight)', borderRadius: '2px' }}
+                  >
+                    Teklif alın <ArrowUpRight size={14} />
+                  </Link>
+                </div>
+              </div>
+            </div>
+          </section>
+        );
+      })()}
+
       {/* Projects */}
       <div style={{ backgroundColor: 'var(--color-light)' }}>
         <div className="max-w-7xl mx-auto px-6 py-20">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: '-60px' }}
+            transition={{ duration: 0.65, ease: [0.16, 1, 0.3, 1] }}
+            className="mb-12 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between"
+          >
+            <div>
+              <div className="section-label-light mb-5">Projelerimiz</div>
+              <h2
+                className="section-title-light"
+                style={{ color: 'var(--color-light-text)' }}
+              >
+                Örnek projeler
+              </h2>
+            </div>
+            <Link
+              to="/projeler"
+              className="inline-flex items-center gap-2 text-[12px] font-semibold transition-opacity hover:opacity-60"
+              style={{ color: 'var(--color-light-text)' }}
+            >
+              Tüm projeleri gör <ArrowUpRight size={14} />
+            </Link>
+          </motion.div>
+
           {loading ? (
             <p className="text-center py-20 font-mono text-[12px] uppercase tracking-[0.2em]"
               style={{ color: 'var(--color-light-secondary)' }}>

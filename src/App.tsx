@@ -14,6 +14,9 @@ const NotFound    = lazy(() => import('./pages/NotFound'));
 const ProjectsPage  = lazy(() => import('./pages/ProjectsPage'));
 const ContactPage   = lazy(() => import('./pages/ContactPage'));
 const AboutPage     = lazy(() => import('./pages/AboutPage'));
+const PricingPage   = lazy(() => import('./pages/PricingPage'));
+const CorporatePage = lazy(() => import('./pages/CorporatePage'));
+const ServicesPage  = lazy(() => import('./pages/ServicesPage'));
 
 class ErrorBoundary extends Component<{ children: ReactNode }, { error: Error | null }> {
   state = { error: null };
@@ -87,6 +90,8 @@ function AppShell() {
           <PageTransition>
             <Routes location={location}>
               <Route path="/"                     element={<Home />} />
+              <Route path="/hizmetler"            element={<ServicesPage />} />
+              <Route path="/hizmet/corporate"     element={<CorporatePage />} />
               <Route path="/hizmet/:serviceId"    element={<ProjectDetail />} />
               <Route path="/admin"                element={<AdminPanel />} />
               <Route path="/gizlilik"             element={<Privacy />} />
@@ -95,6 +100,7 @@ function AppShell() {
               <Route path="/urunler"              element={<Navigate to="/" replace />} />
               <Route path="/iletisim"             element={<ContactPage />} />
               <Route path="/hakkimizda"           element={<AboutPage />} />
+              <Route path="/fiyatlar"             element={<PricingPage />} />
               <Route path="*"                     element={<NotFound />} />
             </Routes>
           </PageTransition>

@@ -6,8 +6,9 @@ import {
 } from 'lucide-react';
 
 export const NAV_LINKS = [
-  { label: 'Hizmetler', href: '#hizmetler' },
+  { label: 'Hizmetler', href: '/hizmetler' },
   { label: 'Projeler', href: '/projeler' },
+  { label: 'Fiyatlar', href: '/fiyatlar' },
   { label: 'Hakkımızda', href: '/hakkimizda' },
   { label: 'İletişim', href: '/iletisim' },
 ];
@@ -41,9 +42,9 @@ export const SERVICES = [
   {
     id: 'mobile-dev',
     title: 'Mobil Çözümler',
-    description: 'Telefon öncelikli düşünülerek geliştirilen, hızlı ve kullanışlı dijital çözümler.',
+    description: 'Mobil veya sıfırdan e-ticaret uygulaması dahil, telefon öncelikli dijital çözümler.',
     icon: Smartphone,
-    details: 'Her cihazda sorunsuz çalışan, kullanıcı dostu mobil deneyimler tasarlıyoruz.',
+    details: 'Mevcut e-ticaret siteniz için mobil uygulama veya sıfırdan özel bir e-ticaret uygulaması; her cihazda sorunsuz çalışan kullanıcı deneyimi.',
     image: '/mobile.jpg'
   },
 
@@ -108,4 +109,36 @@ export const TECHNOLOGIES = [
   'Firebase', 'MongoDB', 'PostgreSQL', 'Three.js', 'Framer Motion', 
   'Stripe', 'Python', 'Go', 'Express', 'Laravel', 'WordPress', 
   'Web3', 'Gemini API', 'OpenAI', 'Google Maps'
+];
+
+export const PRICING_PLANS = [
+  {
+    title: 'E-Ticaret Sitesi',
+    price: '30.000 TL',
+    description: 'Ürün, ödeme ve sipariş süreçleri için yönetilebilir mağaza.',
+    href: '/hizmet/e-commerce',
+    features: ['Ürün ve kategori yönetimi', 'Kargo ve ödeme entegrasyonları', 'Stok ve sipariş takibi', 'İndirim ve kampanya sistemi', 'Mobil uyumlu ödeme akışı', 'Teknik SEO ve ürün sayfaları'],
+  },
+  {
+    title: 'Kurumsal Web Tasarımı',
+    price: '25.000 TL',
+    description: 'Marka kimliğine özel, güven veren kurumsal web sitesi.',
+    href: '/hizmet/corporate',
+    features: ['Markaya özel UI/UX tasarımı', 'Kurumsal sayfa ve içerik yapısı', 'İletişim ve teklif formları', 'İçerik yönetim sistemi', 'Teknik SEO altyapısı', 'Hız ve güvenlik optimizasyonu'],
+  },
+  {
+    title: 'Kişisel Web Sitesi',
+    price: '10.000 TL',
+    description: 'Portfolyo, özgeçmiş ve kişisel marka için şık web sitesi.',
+    href: '/hizmet/personal',
+    features: ['Kişisel marka ve renk uyarlaması', 'Proje ve portfolyo alanları', 'Özgeçmiş ve hizmet sayfaları', 'İletişim ve sosyal medya bağlantıları', 'Mobil uyumlu tasarım', 'Temel SEO yapılandırması'],
+  },
+  {
+    title: 'Mobil Çözümler',
+    price: '50.000 TL',
+    description: 'Mevcut veya sıfırdan e-ticaret uygulaması, mobil odaklı dijital ürünler.',
+    href: '/hizmet/mobile-dev',
+    featured: true,
+    features: ['Android ve iOS desteği', 'Ana sayfa', 'Ürün listeleme', 'Ürün detay sayfası', 'Kategori sayfaları', 'Sepet', 'Temel API entegrasyonu', 'Mevcut veya sıfırdan e-ticaret uygulaması'],
+  },
 ];

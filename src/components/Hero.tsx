@@ -114,32 +114,32 @@ export default function Hero() {
               <div className="absolute inset-x-0 bottom-0 top-10 grid grid-cols-[1.55fr_1fr] grid-rows-2 gap-2 p-2">
                 <div className="group relative row-span-2 overflow-hidden" style={{ borderRadius: '2px' }}>
                   <img
-                    src="/shoppin-w.jpg"
+                    src="/e-tic.webp"
                     alt="E-ticaret mağaza çalışması"
                     className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
                     fetchPriority="high"
                     loading="eager"
                     decoding="async"
-                    style={{ objectPosition: '62% center' }}
+                    style={{ objectPosition: '55% center' }}
                   />
                 </div>
 
                 <div className="group relative overflow-hidden" style={{ borderRadius: '2px' }}>
                   <img
-                    src="/kurums1-w.jpg"
-                    alt="Kurumsal web sitesi çalışması"
+                    src="/tasarim.webp"
+                    alt="Web tasarım ve kullanıcı deneyimi çalışması"
                     className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
                     loading="eager"
                     decoding="async"
-                    style={{ objectPosition: '44% center' }}
+                    style={{ objectPosition: '58% center' }}
                   />
                 </div>
 
                 <div className="grid grid-cols-2 gap-2">
                   <div className="group relative overflow-hidden" style={{ borderRadius: '2px' }}>
                     <img
-                      src="/designer.jpg"
-                      alt="Dijital tasarım ve arayüz planlama çalışması"
+                      src="/mobil.avif"
+                      alt="Mobil e-ticaret uygulaması çalışması"
                       className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
                       loading="lazy"
                       decoding="async"
