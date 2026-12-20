@@ -162,12 +162,12 @@ export default function Footer() {
             </h4>
             <div className="space-y-4">
               <a
-                href="mailto:iletisim@butiqyazilim.com"
+                href="mailto:iletisim@butiqyazilim.com.tr"
                 className="flex items-start gap-2.5 text-[13px] transition-colors duration-200 hover:text-primary"
                 style={{ color: 'var(--color-secondary)' }}
               >
                 <Mail size={13} className="mt-0.5 shrink-0" />
-                iletisim@butiqyazilim.com
+                iletisim@butiqyazilim.com.tr
               </a>
               <a
                 href={WHATSAPP_URL}

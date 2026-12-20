@@ -15,7 +15,7 @@ function WhatsAppIcon({ size = 24 }: { size?: number }) {
 }
 
 const contactItems = [
-  { icon: Mail, label: 'E-Posta', value: 'iletisim@butiqyazilim.com', href: 'mailto:iletisim@butiqyazilim.com' },
+  { icon: Mail, label: 'E-Posta', value: 'iletisim@butiqyazilim.com.tr', href: 'mailto:iletisim@butiqyazilim.com.tr' },
   { icon: WhatsAppIcon, label: 'WhatsApp', value: 'WhatsApp ile yazın', href: WHATSAPP_URL },
   { icon: MapPin, label: 'Ofis', value: 'Bahçelievler, İstanbul', href: null },
   { icon: Clock, label: 'Çalışma Saatleri', value: 'Pzt – Cum, 09:00 – 18:00', href: null },
