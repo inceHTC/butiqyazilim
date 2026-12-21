@@ -6,6 +6,7 @@ import { collection, query, where, getDocs } from 'firebase/firestore';
 import { ArrowLeft, ArrowUpRight, ExternalLink, X, Maximize2, ChevronLeft, ChevronRight, Check } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import PhoneFrame from '../components/PhoneFrame';
+import MobileVideoShowcase from '../components/MobileVideoShowcase';
 import { useSEO } from '../hooks/useSEO';
 
 interface Project {
@@ -471,6 +472,9 @@ export default function ProjectDetail({ forcedServiceId }: { forcedServiceId?: s
           </motion.p>
         </div>
       </div>
+
+      {/* Mobil uygulama — öne çıkan proje ekran kaydı */}
+      {isMobileApp && <MobileVideoShowcase />}
 
       {/* Kurumsal web tasarım — bilgilendirme kartları */}
       {serviceId === 'corporate' && (

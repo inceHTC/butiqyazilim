@@ -5,6 +5,12 @@ interface PhoneFrameProps {
   alt?: string;
   width?: number;
   lazy?: boolean;
+  /** src bir video ise: sessiz, döngülü ve otomatik oynar; poster ilk karedir. */
+  video?: boolean;
+  poster?: string;
+  /** Durum çubuğu renkleri (varsayılan siyah zemin, beyaz yazı). Açık renkli uygulamalarda uygulama zeminiyle eşleştirin. */
+  statusBarBg?: string;
+  statusBarFg?: string;
 }
 
 /*
@@ -20,7 +26,16 @@ const OUTER_R = 50;
 const STATUS_H = 40;       // durum çubuğu yüksekliği
 const CROP_PCT = 2.2;      // ekran görüntüsü kenarındaki ince çerçeveyi kırpma (% genişlik)
 
-export default function PhoneFrame({ src, alt = '', width = 140, lazy = true }: PhoneFrameProps) {
+export default function PhoneFrame({
+  src,
+  alt = '',
+  width = 140,
+  lazy = true,
+  video = false,
+  poster,
+  statusBarBg = '#000',
+  statusBarFg = '#fff',
+}: PhoneFrameProps) {
   const s = width / BASE;
   const innerR = (OUTER_R - BEZEL) * s;
 
@@ -91,6 +106,9 @@ export default function PhoneFrame({ src, alt = '', width = 140, lazy = true }: 
             overflow: 'hidden',
           }}
         >
+          {video ? (
+            <PhoneVideo src={src} poster={poster} label={alt} />
+          ) : (
           <img
             src={src}
             alt={alt}
@@ -109,6 +127,7 @@ export default function PhoneFrame({ src, alt = '', width = 140, lazy = true }: 
               objectPosition: 'top center',
             }}
           />
+          )}
         </div>
 
         {/* Durum çubuğu içeriği */}
@@ -124,8 +143,8 @@ export default function PhoneFrame({ src, alt = '', width = 140, lazy = true }: 
             alignItems: 'center',
             justifyContent: 'space-between',
             padding: `0 ${26 * s}px 0 ${30 * s}px`,
-            color: '#fff',
-            background: '#000',
+            color: statusBarFg,
+            background: statusBarBg,
             fontSize: 12.5 * s,
             fontWeight: 600,
             fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif',
@@ -186,7 +205,8 @@ export default function PhoneFrame({ src, alt = '', width = 140, lazy = true }: 
           />
         </div>
 
-        {/* Ana ekran çubuğu */}
+        {/* Ana ekran çubuğu (ekran kaydında telefonun kendi çubuğu görünür) */}
+        {!video && (
         <div
           aria-hidden
           style={{
@@ -202,6 +222,7 @@ export default function PhoneFrame({ src, alt = '', width = 140, lazy = true }: 
             zIndex: 4,
           }}
         />
+        )}
 
         {/* Cam yansıması */}
         <div
@@ -216,5 +237,38 @@ export default function PhoneFrame({ src, alt = '', width = 140, lazy = true }: 
         />
       </div>
     </div>
+  );
+}
+
+/*
+  Ekran kaydı: sessiz, döngülü ve satır içi oynar (mobil tarayıcılarda tam ekrana geçmez).
+  Hareketi azalt tercihi olan ziyaretçide otomatik başlamaz; poster ve oynat düğmesi görünür.
+  Kayıt üstteki durum çubuğu kırpılmış olarak beklenir; kenar kırpması uygulanmaz.
+*/
+function PhoneVideo({ src, poster, label }: { src: string; poster?: string; label: string }) {
+  const reduceMotion =
+    typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  return (
+    <video
+      src={src}
+      poster={poster}
+      aria-label={label}
+      autoPlay={!reduceMotion}
+      controls={reduceMotion}
+      muted
+      loop
+      playsInline
+      preload="metadata"
+      style={{
+        position: 'absolute',
+        inset: 0,
+        width: '100%',
+        height: '100%',
+        // Kayıt oranı ekran alanından ~%2,5 dar: kırpınca alt menü yuvarlak köşelere kayıyordu,
+        // hafif yatay esneme gözle fark edilmez.
+        objectFit: 'fill',
+        display: 'block',
+      }}
+    />
   );
 }
