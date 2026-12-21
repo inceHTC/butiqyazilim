@@ -18,8 +18,6 @@ const FEATURES = [
   'Açık / koyu tema ve erişilebilirlik',
 ];
 
-const TAGS = ['React Native', 'Expo', 'TypeScript', 'Supabase', 'Next.js'];
-
 export default function MobileVideoShowcase() {
   return (
     <section style={{ backgroundColor: 'var(--color-light)' }}>
@@ -92,18 +90,6 @@ export default function MobileVideoShowcase() {
                 </li>
               ))}
             </ul>
-
-            <div className="flex flex-wrap gap-2 mt-8">
-              {TAGS.map(tag => (
-                <span
-                  key={tag}
-                  className="font-mono text-[9px] uppercase tracking-[0.15em] px-2.5 py-1"
-                  style={{ background: 'var(--color-light-alt)', color: 'var(--color-light-secondary)', borderRadius: '2px' }}
-                >
-                  {tag}
-                </span>
-              ))}
-            </div>
 
             <div className="mt-10 flex flex-wrap items-center gap-4">
               <Link
