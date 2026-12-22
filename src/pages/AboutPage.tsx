@@ -1,7 +1,7 @@
 import { useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, useInView, useScroll, useTransform } from 'motion/react';
-import { ArrowUpRight, Check } from 'lucide-react';
+import { ArrowUpRight, Check, Code, Megaphone, PenTool } from 'lucide-react';
 import { useSEO } from '../hooks/useSEO';
 import { SERVICES } from '../constants';
 
@@ -27,6 +27,31 @@ const VALUES = [
   {
     title: 'Yayından sonra da yanınızda',
     text: 'Site yayına girdikten sonra da ihtiyaç duyduğunuz bakım ve teknik destek hizmetlerini proje kapsamına göre planlıyoruz.',
+  },
+];
+
+// Temsili ekip verisi — gerçek isim, unvan ve fotoğraflarla değiştirilecek.
+const TEAM = [
+  {
+    name: 'Hatice İnce',
+    role: 'Full Stack Developer',
+    icon: Code,
+    bio: 'Web sitelerinin ve özel yazılımların arka planını kurar; hızlı, güvenli ve ölçeklenebilir altyapılar geliştirir.',
+    image: '',
+  },
+  {
+    name: 'Oğuz Kaya',
+    role: 'Grafik Tasarımcı',
+    icon: PenTool,
+    bio: 'Logodan sosyal medya görsellerine kadar markanızın görsel kimliğini oluşturur ve sitenize taşır.',
+    image: '',
+  },
+  {
+    name: 'Furkan İnce',
+    role: 'Sosyal Medya Uzmanı',
+    icon: Megaphone,
+    bio: 'Markanızın sosyal medya hesaplarını yönetir; içerik planlar, kitlenizi büyütür ve sitenize ziyaretçi getirir.',
+    image: '',
   },
 ];
 
@@ -334,6 +359,89 @@ export default function AboutPage() {
                 </Reveal>
               );
             })}
+          </div>
+        </div>
+      </section>
+
+      {/* ── Team (dark) ── */}
+      <section className="bg-background border-t border-border">
+        <div className="max-w-7xl mx-auto px-6 py-20 md:py-28">
+          <div className="grid lg:grid-cols-[1fr_2fr] gap-6 lg:gap-20 mb-12 md:mb-16 lg:items-end">
+            <div>
+              <Reveal>
+                <div className="section-label mb-8">Ekibimiz</div>
+              </Reveal>
+              <Reveal delay={0.05}>
+                <h2
+                  className="font-bold text-primary"
+                  style={{ fontSize: 'clamp(1.9rem, 3.6vw, 3rem)', letterSpacing: '-0.04em', lineHeight: 1.05 }}
+                >
+                  Projenizin arkasındaki <span style={{ color: 'var(--color-highlight)' }}>ekip.</span>
+                </h2>
+              </Reveal>
+            </div>
+            <Reveal delay={0.1}>
+              <p className="text-[15px] leading-relaxed max-w-lg text-secondary">
+                Küçük ama deneyimli bir ekibiz. Projenizde kimin çalıştığını bilir, her aşamada
+                doğrudan bu ekiple konuşursunuz.
+              </p>
+            </Reveal>
+          </div>
+
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
+            {TEAM.map((m, i) => (
+              <Reveal key={m.name} delay={i * 0.08}>
+                <article className="group">
+                  <div
+                    className="relative aspect-square overflow-hidden border border-border mb-5"
+                    style={{ background: 'var(--color-surface)', borderRadius: '2px' }}
+                  >
+                    {m.image ? (
+                      <img
+                        src={m.image}
+                        alt={`${m.name} — ${m.role}`}
+                        className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
+                        loading="lazy"
+                        decoding="async"
+                      />
+                    ) : (
+                      <div className="absolute inset-0 flex items-center justify-center" aria-hidden="true">
+                        <div
+                          className="absolute inset-0 opacity-[0.05]"
+                          style={{
+                            backgroundImage:
+                              'linear-gradient(rgba(242,239,233,.6) 1px, transparent 1px), linear-gradient(90deg, rgba(242,239,233,.6) 1px, transparent 1px)',
+                            backgroundSize: '36px 36px',
+                          }}
+                        />
+                        <div
+                          className="absolute inset-x-0 bottom-0 h-1/2"
+                          style={{ background: 'radial-gradient(ellipse at bottom, rgba(253,208,59,.12), transparent 70%)' }}
+                        />
+                        <m.icon
+                          className="relative h-[34%] w-[34%] transition-transform duration-700 group-hover:-rotate-6 group-hover:scale-[1.06]"
+                          strokeWidth={1}
+                          style={{ color: 'var(--color-highlight)' }}
+                        />
+                      </div>
+                    )}
+                  </div>
+                  <p
+                    className="font-mono text-[11px] uppercase tracking-[0.18em] mb-2"
+                    style={{ color: 'var(--color-highlight)' }}
+                  >
+                    {m.role}
+                  </p>
+                  <h3
+                    className="text-primary font-bold mb-3"
+                    style={{ fontSize: 'clamp(1.3rem, 2.2vw, 1.6rem)', letterSpacing: '-0.03em' }}
+                  >
+                    {m.name}
+                  </h3>
+                  <p className="text-[15px] leading-relaxed text-secondary">{m.bio}</p>
+                </article>
+              </Reveal>
+            ))}
           </div>
         </div>
       </section>

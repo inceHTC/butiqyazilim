@@ -135,27 +135,15 @@ export default function Hero() {
                   />
                 </div>
 
-                <div className="grid grid-cols-2 gap-2">
-                  <div className="group relative overflow-hidden" style={{ borderRadius: '2px' }}>
-                    <img
-                      src="/hero-mobil.webp"
-                      alt="Telefonda mobil e-ticaret uygulamasıyla alışveriş"
-                      className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
-                      loading="lazy"
-                      decoding="async"
-                      style={{ objectPosition: '60% 60%' }}
-                    />
-                  </div>
-                  <div className="group relative overflow-hidden" style={{ borderRadius: '2px' }}>
-                    <img
-                      src="/hero-magaza.webp"
-                      alt="Butik mağaza sahibi online siparişleri telefondan takip ediyor"
-                      className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
-                      loading="lazy"
-                      decoding="async"
-                      style={{ objectPosition: '68% 50%' }}
-                    />
-                  </div>
+                <div className="group relative overflow-hidden" style={{ borderRadius: '2px' }}>
+                  <img
+                    src="/hero-magaza.webp"
+                    alt="Butik mağaza sahibi online siparişleri telefondan takip ediyor"
+                    className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
+                    loading="lazy"
+                    decoding="async"
+                    style={{ objectPosition: '75% center', transform: 'scale(1.2)', transformOrigin: '56% 50%' }}
+                  />
                 </div>
               </div>
 
