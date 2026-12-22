@@ -148,14 +148,14 @@ export default function AboutPage() {
             </div>
 
             <Reveal delay={0.15}>
-              <div ref={imgRef} className="relative overflow-hidden aspect-[4/5] lg:aspect-[4/5]" style={{ borderRadius: '2px' }}>
+              <div ref={imgRef} className="relative overflow-hidden aspect-[4/3]" style={{ borderRadius: '2px' }}>
                 <motion.div
                   className="absolute inset-0 w-full"
                   style={{ y: imgY, height: '116%', top: '-8%', willChange: 'transform' }}
                 >
                   <img
-                    src="/tasarim.jpg"
-                    alt="Butiq Yazılım çalışma ortamı"
+                    src="/hakkimizda.webp"
+                    alt="Butiq Yazılım web sitesinin dizüstü bilgisayar ve telefonda görünümü"
                     className="w-full h-full object-cover"
                     loading="lazy"
                     decoding="async"

@@ -138,22 +138,22 @@ export default function Hero() {
                 <div className="grid grid-cols-2 gap-2">
                   <div className="group relative overflow-hidden" style={{ borderRadius: '2px' }}>
                     <img
-                      src="/mobil.avif"
-                      alt="Mobil e-ticaret uygulaması çalışması"
+                      src="/hero-mobil.webp"
+                      alt="Telefonda mobil e-ticaret uygulamasıyla alışveriş"
                       className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
                       loading="lazy"
                       decoding="async"
-                      style={{ objectPosition: '65% center' }}
+                      style={{ objectPosition: '60% 60%' }}
                     />
                   </div>
                   <div className="group relative overflow-hidden" style={{ borderRadius: '2px' }}>
                     <img
-                      src="/slider5.jpg"
-                      alt="Online mağazada alışveriş deneyimi"
+                      src="/hero-magaza.webp"
+                      alt="Butik mağaza sahibi online siparişleri telefondan takip ediyor"
                       className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.03]"
                       loading="lazy"
                       decoding="async"
-                      style={{ objectPosition: '74% center' }}
+                      style={{ objectPosition: '68% 50%' }}
                     />
                   </div>
                 </div>
