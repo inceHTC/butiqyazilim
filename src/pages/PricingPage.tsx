@@ -56,8 +56,8 @@ function Reveal({ children, delay = 0 }: { children: React.ReactNode; delay?: nu
 
 export default function PricingPage() {
   useSEO({
-    title: 'Özel Web Tasarım Fiyatları',
-    description: 'Butiq Yazılım ile markanıza özel, modern ve mobil uyumlu web tasarım hizmetini inceleyin. Başlangıç fiyatı, kapsam ve teklif süreci.',
+    title: 'Web Sitesi Yaptırma Fiyatları',
+    description: 'Web sitesi yaptırma fiyatları: markanıza özel, modern ve mobil uyumlu web tasarımında başlangıç fiyatı, paket kapsamı ve teklif süreci.',
     path: '/fiyatlar',
   });
 

@@ -23,9 +23,9 @@ function Placeholder({ light = false }: { light?: boolean }) {
 
 export default function Home() {
   useSEO({
-    title: 'Web Tasarım & Özel Yazılım Geliştirme İstanbul',
+    title: 'Web Sitesi Yaptırma & Web Tasarım İstanbul',
     description:
-      'İstanbul merkezli Butiq Yazılım ile profesyonel web tasarımı, e-ticaret çözümleri, kurumsal web siteleri ve mobil uygulama geliştirme hizmetleri alın. React, Next.js uzmanı dijital ajans.',
+      'Web sitesi yaptırmak isteyen işletmeler için kurumsal site, e-ticaret ve özel yazılım. Size özel tasarım, mobil uyum, uygun fiyat. Ücretsiz teklif alın.',
     path: '/',
   });
 

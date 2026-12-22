@@ -1,5 +1,5 @@
 import { Suspense, lazy, Component, ReactNode } from 'react';
-import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom';
+import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence, useScroll, useSpring } from 'motion/react';
 import Navbar from './components/Navbar';
 import Home from './components/Home';
@@ -111,13 +111,12 @@ function AppShell() {
   );
 }
 
+/** Router dışarıdan sağlanır: tarayıcıda BrowserRouter (main.tsx), ön render'da StaticRouter (entry-server.tsx). */
 export default function App() {
   return (
     <ErrorBoundary>
-      <Router>
-        <ScrollToTop />
-        <AppShell />
-      </Router>
+      <ScrollToTop />
+      <AppShell />
     </ErrorBoundary>
   );
 }

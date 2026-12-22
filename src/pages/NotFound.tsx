@@ -1,7 +1,14 @@
 import { motion } from 'motion/react';
 import { Link } from 'react-router-dom';
+import { useSEO } from '../hooks/useSEO';
 
 export default function NotFound() {
+  useSEO({
+    title: 'Sayfa Bulunamadı',
+    description: 'Aradığınız sayfa bulunamadı.',
+    noindex: true,
+  });
+
   return (
     <div className="min-h-screen bg-background flex flex-col items-center justify-center px-6 text-center">
       <motion.div

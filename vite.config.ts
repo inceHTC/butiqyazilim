@@ -3,7 +3,7 @@ import react from '@vitejs/plugin-react';
 import path from 'path';
 import { defineConfig, loadEnv } from 'vite';
 
-export default defineConfig(({ mode }) => {
+export default defineConfig(({ mode, isSsrBuild }) => {
   const env = loadEnv(mode, '.', '');
   return {
     plugins: [react(), tailwindcss()],
@@ -17,7 +17,8 @@ export default defineConfig(({ mode }) => {
     },
     build: {
       rollupOptions: {
-        output: {
+        // Ön render (SSR) derlemesinde chunk bölme gerekmez.
+        output: isSsrBuild ? {} : {
           manualChunks: {
             'react-vendor': ['react', 'react-dom', 'react-router-dom'],
             'firebase': [

@@ -338,7 +338,7 @@ export default function ProjectDetail({ forcedServiceId }: { forcedServiceId?: s
   useSEO({
     title: service ? service.title : 'Hizmet Detayı',
     description: service
-      ? `${service.details} Butiq Yazılım ile profesyonel ${service.title.toLowerCase()} hizmetleri. İstanbul merkezli ekibimizle proje kapsamını birlikte belirleyin.`
+      ? `${service.details} Butiq Yazılım ile profesyonel ${service.title.toLocaleLowerCase('tr-TR')} hizmetleri. Proje kapsamını birlikte belirleyelim.`
       : 'Butiq Yazılım web tasarım ve yazılım geliştirme hizmet detayları.',
     path: `/hizmet/${serviceId}`,
     image: service?.image ? `https://butiqyazilim.com.tr${service.image}` : undefined,
@@ -362,10 +362,6 @@ export default function ProjectDetail({ forcedServiceId }: { forcedServiceId?: s
     };
     fetchProjects();
   }, [serviceId]);
-
-  useEffect(() => {
-    if (service) document.title = `${service.title} — Butiq Yazılım`;
-  }, [service]);
 
   const allProjects: Project[] = [
     ...dynamicProjects,
