@@ -72,9 +72,9 @@ function Reveal({ children, delay = 0 }: { children: React.ReactNode; delay?: nu
 
 export default function AboutPage() {
   useSEO({
-    title: 'Hakkımızda — Butik Web Tasarım Stüdyosu',
+    title: 'Hakkımızda — Butik Web Tasarım ve Yazılım',
     description:
-      'Butiq Yazılım, İstanbul merkezli butik bir web tasarım ve yazılım stüdyosudur. Kurumsal siteler, e-ticaret ve mobil çözümleri uygun fiyatlarla, markanıza özel geliştiriyoruz.',
+      'Butiq Yazılım; kurumsal web siteleri, e-ticaret mağazaları ve mobil uyumlu çözümleri uygun fiyatlarla, markanıza özel geliştirir. İşi yapan ekiple doğrudan çalışın.',
     path: '/hakkimizda',
   });
 
@@ -150,19 +150,19 @@ export default function AboutPage() {
               <Reveal delay={0.1}>
                 <div className="space-y-5 text-[16px] leading-relaxed max-w-xl" style={{ color: 'var(--color-light-secondary)' }}>
                   <p>
-                    Butiq Yazılım, İstanbul merkezli butik bir web tasarım ve yazılım stüdyosu.
-                    Kurumsal web siteleri, e-ticaret mağazaları, kişisel portfolyolar ve mobil uyumlu dijital
-                    çözümler geliştiriyoruz.
+                    Butiq Yazılım olarak kurumsal web siteleri, e-ticaret mağazaları, kişisel portfolyolar
+                    ve mobil uyumlu dijital çözümler geliştiriyoruz. Amacımız, işletmelerin internette
+                    güçlü ve güvenilir bir şekilde yer almasını sağlamak.
                   </p>
                   <p>
-                    "Butik" kelimesini bilerek seçtik: aynı anda az sayıda projeye odaklanıyor, her birine
-                    gereken zamanı ve dikkati ayırıyoruz. Bu sayede ortaya çıkan iş, hazır bir kalıbın
-                    kopyası değil; markanızın ve hedeflerinizin bir yansıması oluyor.
+                    Adımızdaki "butik" bilinçli bir tercih: aynı anda sınırlı sayıda projeye odaklanıyor,
+                    her birine gereken zamanı ve dikkati ayırıyoruz. Bu sayede ortaya çıkan iş, hazır bir
+                    kalıbın kopyası değil; markanızın ve hedeflerinizin bir yansıması oluyor.
                   </p>
                   <p>
-                    Büyük ajansların yüksek maliyetleri olmadan, aynı özen ve kalitede iş çıkarıyoruz.
-                    Küçük işletmelerden girişimlere kadar herkes için ulaşılabilir fiyatlar
-                    sunuyoruz; çünkü iyi bir web sitesi lüks değil, ihtiyaç.
+                    Projenizde, işi bizzat yapan kişilerle doğrudan çalışırsınız. Aracı katmanlar ve
+                    gereksiz maliyetler olmadığı için yüksek kaliteyi ulaşılabilir fiyatlarla
+                    sunabiliyoruz; çünkü iyi bir web sitesi lüks değil, ihtiyaç.
                   </p>
                   <p>
                     Planlamadan tasarıma, kodlamadan yayına kadar tüm süreci tek elden yürütüyoruz.
