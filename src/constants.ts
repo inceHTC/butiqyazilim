@@ -83,8 +83,8 @@ export const PROCESS = [
 
 export const PROJECTS = [
   {
-    title: 'Online Randevu Sistemi (Demo)',
-    description: 'Kuaför ve güzellik salonları için randevu sistemi: hizmet ve uzman seçimi, uygun saat hesaplama, işletme paneli, onay ve saat kapatma. Tarayıcıda canlı deneyebilirsiniz.',
+    title: 'Online Randevu ve Salon Yönetim Sistemi (Demo)',
+    description: 'Kuaför ve güzellik salonları için online randevu ve salon yönetimi: çoklu hizmet, uzman çalışma saatleri, ön ödeme, SMS onayı, saat değiştirme, takvim, müşteri kartı ve kasa. Tarayıcıda canlı deneyebilirsiniz.',
     serviceId: 'ozel-yazilim',
     image: '/demo-randevu.webp',
     tags: [] as string[],
