@@ -22,6 +22,26 @@ const included = [
   'Haftalık yedekleme ve bakım',
 ];
 
+/* Yeni görsel hizmetler: fiyatı projeye göre belirlendiği için yalnızca bu sayfada listelenir
+   (ana sayfadaki 4'lü fiyat önizlemesi PRICING_PLANS'ı olduğu gibi kullanmaya devam eder). */
+const PLANS: { title: string; price: string; description: string; href: string; featured?: boolean; features: string[] }[] = [
+  ...PRICING_PLANS,
+  {
+    title: 'Logo ve Marka Kimliği',
+    price: 'Projeye özel',
+    description: 'Logodan kurumsal kimliğe, her yerde aynı görünen tutarlı bir marka.',
+    href: '/hizmet/logo-marka-kimligi',
+    features: ['Logo tasarımı ve alternatif kullanımlar', 'Renk paleti ve tipografi', 'Kurumsal kimlik (kartvizit, antetli, e-posta imzası)', 'Sosyal medya şablonları', 'Logo animasyonu', 'Marka kullanım kılavuzu'],
+  },
+  {
+    title: 'Motion, 3D ve Reklam Filmi',
+    price: 'Projeye özel',
+    description: 'Sosyal medya videoları, 3D ürün filmleri ve yapay zekâ destekli reklam filmleri.',
+    href: '/hizmet/motion-3d-reklam-filmi',
+    features: ['Sosyal medya motion videoları ve reels', 'Hareketli afiş ve kinetik tipografi', '3D (CGI) ürün filmi ve görselleri', 'Yapay zekâ destekli reklam filmi', 'Tanıtım (explainer) filmi', 'Konsept, storyboard ve sanat yönetimi'],
+  },
+];
+
 const faqs = [
   {
     question: 'Özel web tasarım ne kadar?',
@@ -180,8 +200,8 @@ export default function PricingPage() {
             <h2 className="section-title-light mb-12">Hizmet paketleri ve kapsamları.</h2>
           </Reveal>
 
-          <div className="grid md:grid-cols-2 xl:grid-cols-4 border-t border-l" style={{ borderColor: 'var(--color-light-border)' }}>
-            {PRICING_PLANS.map((plan, i) => (
+          <div className="grid md:grid-cols-2 xl:grid-cols-3 border-t border-l" style={{ borderColor: 'var(--color-light-border)' }}>
+            {PLANS.map((plan, i) => (
               <Reveal key={plan.title} delay={i * 0.06}>
                 <article
                   className="h-full min-h-[470px] border-b border-r p-7 flex flex-col"
@@ -196,7 +216,7 @@ export default function PricingPage() {
                   <p className="text-[13px] leading-[1.7] mb-7" style={{ color: plan.featured ? 'rgba(15,15,14,0.68)' : 'var(--color-light-secondary)' }}>
                     {plan.description}
                   </p>
-                  <p className="font-mono text-[8px] uppercase tracking-[0.16em] mb-2 opacity-60">Başlangıç fiyatı</p>
+                  <p className="font-mono text-[8px] uppercase tracking-[0.16em] mb-2 opacity-60">{/\d/.test(plan.price) ? 'Başlangıç fiyatı' : 'Fiyatlandırma'}</p>
                   <p className="font-condensed text-[36px] font-bold leading-none mb-7">{plan.price}</p>
                   <ul className="space-y-3 mb-8">
                     {plan.features.map(feature => (
