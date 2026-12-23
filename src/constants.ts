@@ -2,7 +2,8 @@ import {
   ShoppingBag, 
   User, 
   Building2, 
-  Smartphone
+  Smartphone,
+  Code
 } from 'lucide-react';
 
 export const NAV_LINKS = [
@@ -46,6 +47,14 @@ export const SERVICES = [
     icon: Smartphone,
     details: 'Mevcut e-ticaret siteniz için mobil uygulama veya sıfırdan özel bir e-ticaret uygulaması; her cihazda sorunsuz çalışan kullanıcı deneyimi.',
     image: '/mobile.jpg'
+  },
+  {
+    id: 'ozel-yazilim',
+    title: 'Özel Yazılım Geliştirme',
+    description: 'Randevu sistemleri, yönetim panelleri ve müşteri takip araçları gibi işinize özel web tabanlı yazılımlar.',
+    icon: Code,
+    details: 'Hazır programların karşılamadığı iş süreçleriniz için tarayıcıdan çalışan, size özel yazılımlar geliştiriyoruz.',
+    image: '/designer.jpg'
   },
 
 

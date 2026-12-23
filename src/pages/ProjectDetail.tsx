@@ -30,6 +30,8 @@ const SERVICE_INFO: Record<string, {
   process: string[];
   price: string;
   priceNote: string;
+  /** Fiyat kutusunun etiketi; varsayılan "Başlangıç fiyatı". */
+  priceLabel?: string;
 }> = {
   'e-commerce': {
     eyebrow: 'E-ticaret sitesi kurulumu',
@@ -74,6 +76,18 @@ const SERVICE_INFO: Record<string, {
     process: ['İhtiyaç, platform ve mevcut sistem analizi', 'Mobil tasarım, geliştirme ve entegrasyon', 'Cihaz testleri, mağaza yayımlama ve destek'],
     price: '50.000 TL',
     priceNote: 'Platform, ekran, entegrasyon ve özel fonksiyonlara göre değişir.',
+  },
+  'ozel-yazilim': {
+    eyebrow: 'Özel yazılım geliştirme',
+    headline: 'İşinizin nasıl yürüdüğüne göre yazılan yazılım.',
+    intro: 'Excel tabloları, defterler ve mesajlaşmalarla yürüyen işlerinizi tek bir sistemde topluyoruz. Randevu ve rezervasyon sistemlerinden yönetim panellerine, müşteri takibinden sipariş ve teklif yönetimine kadar; tarayıcıdan, telefondan ve bilgisayardan çalışan web tabanlı yazılımlar geliştiriyoruz.',
+    suitable: ['Randevuyla çalışan işletmeler (kuaför, klinik, danışmanlık)', 'Rezervasyon alan işletmeler (otel, restoran, kiralama)', 'Müşteri ve satış takibini düzenlemek isteyen firmalar', 'Excel ile yürüyen süreçlerini sisteme taşımak isteyenler'],
+    features: ['Randevu ve rezervasyon sistemi', 'Yönetim paneli ve raporlar', 'Müşteri takip (CRM) araçları', 'Sipariş, stok ve teklif takibi', 'Kullanıcı rolleri ve güvenli giriş', 'E-posta ve bildirim entegrasyonları'],
+    benefits: ['Dağınık işler tek sistemde', 'Daha az manuel iş ve hata', 'Her yerden erişim', 'İşiniz büyüdükçe genişleyen yapı'],
+    process: ['İş süreçlerinizin analizi ve kapsamın netleştirilmesi', 'Arayüz tasarımı, geliştirme ve ara demolar', 'Test, eğitim, yayın ve destek'],
+    price: 'Projeye özel',
+    priceLabel: 'Fiyatlandırma',
+    priceNote: 'İhtiyaçlarınızı dinledikten sonra kapsamı ve süreyi netleştirip size özel teklif hazırlıyoruz.',
   },
 };
 
@@ -208,7 +222,7 @@ function PhoneMockup({ src, onZoom, onPrev, onNext, hasMultiple }: {
                 </div>
 
                 <div className="p-7 sm:p-9" style={{ background: 'var(--color-highlight)', color: 'var(--color-on-highlight)', borderRadius: '16px' }}>
-                  <p className="font-mono text-[9px] uppercase tracking-[0.18em] mb-4 opacity-65">Başlangıç fiyatı</p>
+                  <p className="font-mono text-[9px] uppercase tracking-[0.18em] mb-4 opacity-65">{info.priceLabel ?? 'Başlangıç fiyatı'}</p>
                   <p className="font-condensed text-[44px] font-bold leading-none">{info.price}</p>
                   <p className="mt-5 text-[13px] leading-[1.7] opacity-75">{info.priceNote}</p>
                   <Link
@@ -625,7 +639,7 @@ export default function ProjectDetail({ forcedServiceId }: { forcedServiceId?: s
                   ))}
                 </div>
                 <div className="p-7 sm:p-9" style={{ background: 'var(--color-highlight)', color: 'var(--color-on-highlight)', borderRadius: '16px' }}>
-                  <p className="font-mono text-[9px] uppercase tracking-[0.18em] mb-4 opacity-65">Başlangıç fiyatı</p>
+                  <p className="font-mono text-[9px] uppercase tracking-[0.18em] mb-4 opacity-65">{info.priceLabel ?? 'Başlangıç fiyatı'}</p>
                   <p className="font-condensed text-[44px] font-bold leading-none">{info.price}</p>
                   <p className="mt-5 text-[13px] leading-[1.7] opacity-75">{info.priceNote}</p>
                   <Link

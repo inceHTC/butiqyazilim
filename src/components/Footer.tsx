@@ -141,6 +141,7 @@ export default function Footer() {
                 { label: 'Kurumsal Web', href: '/hizmet/corporate' },
                 { label: 'Kişisel Site', href: '/hizmet/personal' },
                 { label: 'Mobil Uygulama', href: '/hizmet/mobile-dev' },
+                { label: 'Özel Yazılım', href: '/hizmet/ozel-yazilim' },
               ].map(item => (
                 <li key={item.label}>
                   <Link

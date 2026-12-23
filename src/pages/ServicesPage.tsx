@@ -27,6 +27,11 @@ const serviceBenefits: Record<string, string[]> = {
     'Hızlı ve erişilebilir arayüz',
     'Telefon, tablet ve masaüstü uyumu',
   ],
+  'ozel-yazilim': [
+    'Randevu ve rezervasyon sistemleri',
+    'Yönetim paneli ve raporlar',
+    'Müşteri ve sipariş takibi',
+  ],
 };
 
 export default function ServicesPage() {
