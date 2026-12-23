@@ -1,5 +1,5 @@
-import type { ButtonHTMLAttributes, ReactNode } from 'react';
-import { SALON, TEST_CARD, fmtDate, fmtTime, money, clientOf, staffOf, svcOf, durationOf, priceOf, depositHeld, type Message, type State, type Status } from './data';
+import { useState, type ButtonHTMLAttributes, type ReactNode } from 'react';
+import { SALON, SALON_BANK, IBAN_DEADLINE_HOURS, TEST_CARD, fmtDate, fmtTime, money, clientOf, staffOf, svcOf, durationOf, priceOf, depositHeld, type Message, type State, type Status } from './data';
 
 /* Mira Kuaför tasarım tokenları. Ürün arayüzü: tek sans aile; bordo yalnızca eylem ve seçimde. */
 export const T = {
@@ -78,6 +78,29 @@ export function TestCardTile() {
   );
 }
 
+/** IBAN ile kapora talimatı: alıcı, IBAN ve açıklamaya yazılacak randevu kodu, kopyalama butonlarıyla. */
+export function IbanCard({ amount, code }: { amount: number; code?: string }) {
+  const [copied, setCopied] = useState<string | null>(null);
+  const copy = async (label: string, value: string) => {
+    try { await navigator.clipboard.writeText(value.replace(/\s/g, label === 'IBAN' ? '' : ' ')); setCopied(label); setTimeout(() => setCopied(null), 1800); } catch { /* panoya erişim yoksa yok say */ }
+  };
+  const Row = ({ label, value, copyable }: { label: string; value: string; copyable?: boolean }) => (
+    <div className="flex items-center justify-between gap-3 py-2.5" style={{ borderTop: `1px solid ${T.kenar}` }}>
+      <div className="min-w-0"><p className="text-[12px]" style={{ color: T.ikincil }}>{label}</p><p className="text-[14px] font-semibold tabular-nums break-all" style={{ color: T.metin }}>{value}</p></div>
+      {copyable && <button type="button" onClick={() => copy(label, value)} aria-label={`${label} kopyala`} className={`h-8 px-3 rounded-full text-[12px] font-semibold shrink-0 ${focusRing}`} style={{ border: `1px solid ${T.kenar}`, background: '#fff', color: T.bordo, outlineColor: T.bordo }}>{copied === label ? 'Kopyalandı' : 'Kopyala'}</button>}
+    </div>
+  );
+  return (
+    <div className="rounded-2xl px-4 pt-3.5 pb-1" style={{ border: `2px solid ${T.bordo}`, background: T.pudraSoft }}>
+      <p className="text-[14px] font-semibold pb-2.5" style={{ color: T.metin }}>{money(amount)} kaporayı {IBAN_DEADLINE_HOURS} saat içinde aşağıdaki hesaba gönderin</p>
+      <Row label="Alıcı" value={SALON_BANK.name} />
+      <Row label="Banka" value={SALON_BANK.bank} />
+      <Row label="IBAN" value={SALON_BANK.iban} copyable />
+      <Row label="Açıklama" value={code ?? 'Randevu kodunuz (onay ekranında verilir)'} copyable={!!code} />
+    </div>
+  );
+}
+
 /** Uzman avatarı: baş harf ve uzmana özgü renk. */
 export function Avatar({ name, color, size = 36 }: { name: string; color: string; size?: number }) {
   return <span className="rounded-full flex items-center justify-center font-bold shrink-0" style={{ width: size, height: size, background: color, color: '#fff', fontSize: size * 0.4 }} aria-hidden="true">{name[0]}</span>;
@@ -116,7 +139,7 @@ export function MessagePreview({ msg, state }: { msg: Message; state: State }) {
           <Row k="Uzman" v={staffOf(state, a.staffId).name} />
           <Row k="Hizmetler" v={a.serviceIds.map(id => svcOf(state, id).name).join(', ')} />
           <Row k="Süre ve ücret" v={`${durationOf(state, a.serviceIds)} dk, ${money(priceOf(state, a.serviceIds))}`} />
-          {a.deposit > 0 && <Row k="Ön ödeme" v={msg.kind === 'iptal' ? `${money(refunded)} iade` : `${money(a.deposit)} alındı, ödemeden düşülür`} />}
+          {a.deposit > 0 && <Row k={a.depositMethod === 'iban' ? 'Kapora' : 'Ön ödeme'} v={msg.kind === 'iptal' ? `${money(refunded)} iade` : held > 0 ? `${money(held)} alındı, ödemeden düşülür` : `${money(a.deposit)} bekleniyor; ${SALON_BANK.iban} IBAN’a, açıklamaya ${a.code} yazarak gönderin`} />}
         </tbody></table>
         {msg.kind === 'onay' && <p className="mt-5 text-[13px] px-3.5 py-3 rounded-xl" style={{ background: T.pudraSoft, color: T.bordo }}>Randevunuzdan 12 saat öncesine kadar ücretsiz değiştirebilir ya da iptal edebilirsiniz. Lütfen 5 dakika önce salonda olun.</p>}
         <p className="mt-5 text-[13px]" style={{ color: T.ikincil }}>{SALON.place}, {SALON.phone}. Randevunuzu sitemizdeki “Randevumu yönet” sayfasından yönetebilirsiniz.</p>

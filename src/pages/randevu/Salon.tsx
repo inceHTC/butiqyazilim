@@ -4,6 +4,7 @@ import {
   STATUS_LABEL, DAY_START, DAY_END, BREAK_LEN, BUFFER, PRODUCTS, CLIENT_TAGS, CATEGORIES, STEP,
   addDays, fmtDate, fmtTime, fmtDateTime, fromKey, money, uid, newCode, newRef, svcOf, staffOf, clientOf, clientName, durationOf, priceOf,
   eligibleStaff, freeSlots, shiftOf, blocking, clientStats, upsertClient, addAppointment, rescheduleAppointment, cancelAppointment, depositHeld, startsAt,
+  awaitingTransfer, confirmTransfer, prepayMethodOf, IBAN_DEADLINE_HOURS,
   type Appointment, type State, type Staff,
 } from './data';
 import { SlotPicker } from './Booking';
@@ -179,9 +180,11 @@ function Calendar({ state, setState, today, date, setDate, sel, setSel }: { stat
                       <li key={a.id} className="flex items-center gap-2 px-4 py-2.5" style={{ borderTop: i ? `1px solid ${T.kenarSoft}` : 'none' }}>
                         <button type="button" onClick={() => { setDate(a.date); setSel(a.id); }} className={`flex-1 min-w-0 text-left ${focusRing}`} style={{ outlineColor: T.bordo }}>
                           <span className="block text-[14px] font-semibold truncate" style={{ color: T.metin }}>{clientName(state, a)}</span>
-                          <span className="block text-[12px]" style={{ color: T.ikincil }}>{fmtDate(a.date, { day: 'numeric', month: 'short' })} {fmtTime(a.start)}, {staffOf(state, a.staffId).name}</span>
+                          <span className="block text-[12px]" style={{ color: T.ikincil }}>{fmtDate(a.date, { day: 'numeric', month: 'short' })} {fmtTime(a.start)}, {staffOf(state, a.staffId).name}{awaitingTransfer(state, a) ? `, ${money(a.deposit)} kapora bekleniyor` : ''}</span>
                         </button>
-                        <Btn size="sm" variant="primary" onClick={() => setState(s => confirmApp(s, a))}>Onayla</Btn>
+                        {awaitingTransfer(state, a)
+                          ? <Btn size="sm" variant="primary" title={`${money(a.deposit)} IBAN kaporası`} onClick={() => setState(s => confirmTransfer(s, a))}>Kapora geldi</Btn>
+                          : <Btn size="sm" variant="primary" onClick={() => setState(s => confirmApp(s, a))}>Onayla</Btn>}
                       </li>
                     ))}</ul>
                   )}
@@ -242,6 +245,7 @@ function Detail({ state, setState, a, today, onClose }: { state: State; setState
       </div>
       <div className="px-4 py-3 flex flex-wrap gap-1.5">
         <Badge tone={statusTone(a.status)}>{STATUS_LABEL[a.status]}</Badge>
+        {awaitingTransfer(state, a) && <Badge tone="warning">{money(a.deposit)} kapora bekleniyor, IBAN</Badge>}
         {c.tags.map(t => <Badge key={t} tone={t === 'VIP' ? 'accent' : t === 'Alerji' || t === 'Hassas cilt' ? 'danger' : 'neutral'}>{t}</Badge>)}
         <Badge>{stats.visits ? `${stats.visits} ziyaret` : 'Yeni müşteri'}</Badge>
         {stats.noShows > 0 && <Badge tone="danger">{stats.noShows} kez gelmedi</Badge>}
@@ -256,7 +260,11 @@ function Detail({ state, setState, a, today, onClose }: { state: State; setState
 
       {mode === 'bilgi' && (
         <div className="p-4 flex flex-wrap gap-2">
-          {a.status === 'bekliyor' && <>
+          {a.status === 'bekliyor' && awaitingTransfer(state, a) && <>
+            <Btn variant="primary" onClick={() => { setState(s => confirmTransfer(s, a)); setMsg(`${money(a.deposit)} kapora havale olarak kaydedildi, randevu onaylandı; müşteriye SMS gitti.`); }}>Kapora geldi, onayla</Btn>
+            <Btn variant="danger" onClick={() => { setState(s => cancelAppointment(s, a, 'salon')); onClose(); }}>Reddet</Btn>
+          </>}
+          {a.status === 'bekliyor' && !awaitingTransfer(state, a) && <>
             <Btn variant="primary" onClick={() => { setState(s => confirmApp(s, a)); setMsg('Randevu onaylandı, müşteriye SMS gitti.'); }}>Onayla</Btn>
             <Btn variant="danger" onClick={() => { setState(s => cancelAppointment(s, a, 'salon')); onClose(); }}>Reddet</Btn>
           </>}
@@ -517,6 +525,25 @@ function Services({ state, setState }: { state: State; setState: SetState }) {
   return (
     <div>
       <H aside={<p className="text-[13px]" style={{ color: T.ikincil }}>Değişiklikler yeni randevulara hemen yansır.</p>}>Hizmetler ve fiyatlar</H>
+      <section className="mb-6 rounded-2xl p-4" style={{ border: `1px solid ${T.kenar}` }} aria-labelledby="h-onodeme">
+        <p id="h-onodeme" className="text-[15px] font-bold" style={{ color: T.metin }}>Ön ödeme yöntemi</p>
+        <p className="text-[13px] mt-0.5 mb-3" style={{ color: T.ikincil }}>“Ön ödemeli” işaretli hizmetlerde müşteriden kapora nasıl alınsın?</p>
+        <div className="grid sm:grid-cols-2 gap-2" role="radiogroup" aria-label="Ön ödeme yöntemi">
+          {([['online', 'Online kart', 'Müşteri kartla anında öder, randevu otomatik onaylanabilir. Sanal POS hesabı ve işlem komisyonu gerekir.'], ['iban', 'IBAN ile kapora', `Müşteriye IBAN gösterilir, ${IBAN_DEADLINE_HOURS} saat içinde havale yapar; siz kaporayı görünce onaylarsınız. Komisyon yok, takibi elle yapılır.`]] as const).map(([id, label, desc]) => {
+            const on = prepayMethodOf(state) === id;
+            return (
+              <button key={id} type="button" role="radio" aria-checked={on} onClick={() => setState(s => ({ ...s, prepayMethod: id }))}
+                className={`text-left p-3.5 rounded-xl ${focusRing}`} style={{ border: `1.5px solid ${on ? T.bordo : T.kenar}`, background: on ? T.pudraSoft : '#fff', outlineColor: T.bordo }}>
+                <span className="flex items-center gap-2 text-[14px] font-semibold" style={{ color: T.metin }}>
+                  <span className="w-4 h-4 rounded-full flex items-center justify-center shrink-0" style={{ border: `1.5px solid ${on ? T.bordo : T.soluk}` }}>{on && <span className="w-2 h-2 rounded-full" style={{ background: T.bordo }} />}</span>
+                  {label}
+                </span>
+                <span className="block text-[12px] mt-1 pl-6" style={{ color: T.ikincil }}>{desc}</span>
+              </button>
+            );
+          })}
+        </div>
+      </section>
       {CATEGORIES.map(cat => (
         <section key={cat} className="mb-5">
           <p className="text-[13px] font-semibold mb-2" style={{ color: T.ikincil }}>{cat}</p>

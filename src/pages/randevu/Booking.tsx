@@ -4,10 +4,10 @@ import {
   CATEGORIES, TEST_CARD, DECLINE_CARD, FREE_CANCEL_HOURS, STATUS_LABEL, PREPAY_RATE,
   addDays, fmtDate, fmtTime, fromKey, money, uid, newCode, svcOf, staffOf, clientOf, durationOf, priceOf, prepayOf, eligibleStaff,
   slotsFor, assignStaff, firstAvailable, freeSlots, minStartFor, shiftOf, luhn, upsertClient, addAppointment, rescheduleAppointment,
-  cancelAppointment, cancelTerms, icsFor, startsAt,
+  cancelAppointment, cancelTerms, icsFor, startsAt, prepayMethodOf, awaitingTransfer, IBAN_DEADLINE_HOURS,
   type Appointment, type State,
 } from './data';
-import { T, Btn, Badge, Field, inputCls, inputStyle, TestCardTile, MessagePreview, Avatar, focusRing, statusTone } from './ui';
+import { T, Btn, Badge, Field, inputCls, inputStyle, TestCardTile, IbanCard, MessagePreview, Avatar, focusRing, statusTone } from './ui';
 
 type SetState = (fn: (s: State) => State) => void;
 
@@ -225,6 +225,7 @@ function Details({ state, setState, ids, staffId, date, time, today, onBack, onD
   state: State; setState: SetState; ids: string[]; staffId: string; date: string; time: number; today: string; onBack: () => void; onDone: (code: string) => void;
 }) {
   const deposit = prepayOf(state, ids);
+  const viaIban = deposit > 0 && prepayMethodOf(state) === 'iban';
   const [f, setF] = useState({ first: '', last: '', phone: '', email: '', note: '' });
   const [card, setCard] = useState(TEST_CARD);
   const [other, setOther] = useState(false);
@@ -240,7 +241,7 @@ function Details({ state, setState, ids, staffId, date, time, today, onBack, onD
     if (f.last.trim().length < 2) x.last = 'Soyadınızı yazın.';
     if (!/^0?5\d{9}$/.test(f.phone.replace(/\D/g, ''))) x.phone = 'Cep telefonunuzu 05 ile başlayarak yazın; onay SMS’i buraya gelir.';
     if (f.email && !/^\S+@\S+\.\S+$/.test(f.email)) x.email = 'E-posta adresini kontrol edin.';
-    if (deposit) { if (!luhn(card.number)) x.number = 'Kart numarası geçersiz.'; if (!/^\d{2}\/\d{2}$/.test(card.exp)) x.exp = 'AA/YY'; if (!/^\d{3,4}$/.test(card.cvc)) x.cvc = '3 haneli kod.'; }
+    if (deposit && !viaIban) { if (!luhn(card.number)) x.number = 'Kart numarası geçersiz.'; if (!/^\d{2}\/\d{2}$/.test(card.exp)) x.exp = 'AA/YY'; if (!/^\d{3,4}$/.test(card.cvc)) x.cvc = '3 haneli kod.'; }
     setErr(x);
     if (Object.keys(x).length) return;
     if (!freeSlots(state, staffId, date, durationOf(state, ids), minStartFor(date, today)).includes(time)) { setErr({ form: 'Bu saat az önce doldu. Lütfen başka bir saat seçin.' }); return; }
@@ -248,12 +249,12 @@ function Details({ state, setState, ids, staffId, date, time, today, onBack, onD
       const code = newCode();
       setState(s0 => {
         const [s1, clientId] = upsertClient(s0, { first: f.first.trim(), last: f.last.trim(), phone: f.phone.trim(), email: f.email.trim() });
-        const a: Appointment = { id: uid(), code, clientId, staffId, date, start: time, serviceIds: ids, status: s1.autoConfirm ? 'onayli' : 'bekliyor', channel: 'Online', deposit, createdAt: Date.now(), note: f.note.trim() || undefined };
-        return addAppointment(s1, a, deposit ? { last4: card.number.replace(/\D/g, '').slice(-4) } : undefined);
+        const a: Appointment = { id: uid(), code, clientId, staffId, date, start: time, serviceIds: ids, status: s1.autoConfirm && !viaIban ? 'onayli' : 'bekliyor', channel: 'Online', deposit, depositMethod: deposit ? prepayMethodOf(s1) : undefined, createdAt: Date.now(), note: f.note.trim() || undefined };
+        return addAppointment(s1, a, deposit && !viaIban ? { last4: card.number.replace(/\D/g, '').slice(-4) } : undefined);
       });
       onDone(code);
     };
-    if (!deposit) { finish(); return; }
+    if (!deposit || viaIban) { finish(); return; }
     setPhase('isleniyor');
     setTimeout(() => { if (card.number.replace(/\D/g, '') === DECLINE_CARD.replace(/\D/g, '')) setPhase('red'); else finish(); }, 1300);
   };
@@ -275,7 +276,14 @@ function Details({ state, setState, ids, staffId, date, time, today, onBack, onD
         </div>
         <Field label="Uzmanınıza notunuz" optional><textarea rows={2} className={`${inputCls} h-auto py-2.5 resize-none`} style={inputStyle()} placeholder="Örneğin geçen sefer yaptırdığım rengin bir ton açığı olsun." value={f.note} onChange={e => setF({ ...f, note: e.target.value })} /></Field>
       </section>
-      {deposit > 0 && (
+      {viaIban && (
+        <section className="space-y-3">
+          <h2 className="text-[20px] font-bold" style={{ color: T.metin }}>Kapora</h2>
+          <p className="text-[13px]" style={{ color: T.ikincil }}>Balyaj ve keratin gibi uzun işlemlerde randevunuzu güvenceye almak için bu hizmetlerin tutarının %{PREPAY_RATE * 100}’si kapora olarak alınır ve salonda ödemenizden düşülür. Kaporayı havale ya da EFT ile gönderirsiniz; salon kaporayı görünce randevunuzu onaylar.</p>
+          <IbanCard amount={deposit} />
+        </section>
+      )}
+      {deposit > 0 && !viaIban && (
         <section className="space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2"><h2 className="text-[20px] font-bold" style={{ color: T.metin }}>Ön ödeme</h2><Badge tone="warning">Test modu, gerçek ödeme alınmaz</Badge></div>
           <p className="text-[13px]" style={{ color: T.ikincil }}>Balyaj ve keratin gibi uzun işlemlerde randevunuzu güvenceye almak için yalnızca bu hizmetlerin tutarının %{PREPAY_RATE * 100}’si şimdi alınır ve salonda ödemenizden düşülür. Diğer hizmetler için ön ödeme alınmaz.</p>
@@ -298,12 +306,12 @@ function Details({ state, setState, ids, staffId, date, time, today, onBack, onD
         </section>
       )}
       <p className="text-[13px] leading-relaxed px-3.5 py-2.5 rounded-xl" style={{ background: T.panel, color: T.metin }}>
-        Randevuyu tamamlayarak koşulları kabul edersiniz: randevudan {FREE_CANCEL_HOURS} saat öncesine kadar ücretsiz değiştirip iptal edebilirsiniz{deposit ? '; sonrasında ya da gelinmediğinde ön ödeme iade edilmez' : ''}.
+        Randevuyu tamamlayarak koşulları kabul edersiniz: randevudan {FREE_CANCEL_HOURS} saat öncesine kadar ücretsiz değiştirip iptal edebilirsiniz{deposit ? `; sonrasında ya da gelinmediğinde ${viaIban ? 'kapora' : 'ön ödeme'} iade edilmez` : ''}{viaIban ? `. Kapora ${IBAN_DEADLINE_HOURS} saat içinde ulaşmazsa talep iptal edilebilir` : ''}.
       </p>
       {err.form && <p role="alert" className="text-[13px] px-4 py-3 rounded-xl" style={{ background: T.hataSoft, color: T.hata }}>{err.form}</p>}
       {phase === 'red' && <p role="alert" className="text-[13px] px-4 py-3 rounded-xl" style={{ background: T.hataSoft, color: T.hata }}>Ön ödeme bankanız tarafından reddedildi; randevu oluşturulmadı. Başka bir kartla deneyin.</p>}
       <Btn type="submit" variant="primary" size="lg" className="w-full sm:w-auto" disabled={busy}>
-        {busy ? <><span className="w-4 h-4 rounded-full border-2 border-white/40 border-t-white animate-spin" aria-hidden="true" /> Bankanızla doğrulanıyor</> : deposit ? <><ShieldCheck size={17} /> {money(deposit)} öde ve randevuyu tamamla</> : 'Randevuyu tamamla'}
+        {busy ? <><span className="w-4 h-4 rounded-full border-2 border-white/40 border-t-white animate-spin" aria-hidden="true" /> Bankanızla doğrulanıyor</> : viaIban ? 'Randevu talebini gönder' : deposit ? <><ShieldCheck size={17} /> {money(deposit)} öde ve randevuyu tamamla</> : 'Randevuyu tamamla'}
       </Btn>
     </form>
   );
@@ -314,15 +322,21 @@ function Done({ state, a, onManage, onOpenPanel, onNew }: { state: State; a: App
   const email = [...state.messages].reverse().find(m => m.code === a.code && m.channel === 'E-posta');
   const st = staffOf(state, a.staffId);
   const c = clientOf(state, a.clientId);
+  const waitingIban = awaitingTransfer(state, a);
   return (
     <div className="px-4 sm:px-8 py-8 grid lg:grid-cols-[1fr_1.1fr] gap-8">
       <div>
         <p className="inline-flex items-center gap-2 text-[14px] font-semibold" style={{ color: a.status === 'onayli' ? T.basari : T.uyari }}>
           <span className="w-6 h-6 rounded-full flex items-center justify-center" style={{ background: a.status === 'onayli' ? T.basari : T.uyari }}><Check size={14} color="#fff" strokeWidth={3} /></span>
-          {a.status === 'onayli' ? 'Randevunuz onaylandı' : 'Randevu talebiniz alındı'}
+          {a.status === 'onayli' ? 'Randevunuz onaylandı' : waitingIban ? 'Randevunuz kapora bekliyor' : 'Randevu talebiniz alındı'}
         </p>
         <h2 className="mt-3 text-[24px] font-bold leading-tight" style={{ color: T.metin }}>{c.first}, {fmtDate(a.date, { day: 'numeric', month: 'long', weekday: 'long' })} saat {fmtTime(a.start)}’de {st.name} sizi bekliyor.</h2>
-        {a.status === 'bekliyor' && <p className="mt-2 text-[14px]" style={{ color: T.ikincil }}>Salon randevunuzu onayladığında SMS ile bilgilendirileceksiniz (demo: salon panelinden onaylayabilirsiniz).</p>}
+        {waitingIban ? (
+          <div className="mt-5 space-y-2">
+            <IbanCard amount={a.deposit} code={a.code} />
+            <p className="text-[13px]" style={{ color: T.ikincil }}>Bu bilgiler SMS ile de gönderildi. Kapora ulaştığında randevunuz onaylanır ve SMS alırsınız (demo: salon panelinde “Kapora geldi” ile onaylayabilirsiniz).</p>
+          </div>
+        ) : a.status === 'bekliyor' && <p className="mt-2 text-[14px]" style={{ color: T.ikincil }}>Salon randevunuzu onayladığında SMS ile bilgilendirileceksiniz (demo: salon panelinden onaylayabilirsiniz).</p>}
         <dl className="mt-6 grid grid-cols-2 gap-px rounded-2xl overflow-hidden text-[14px]" style={{ background: T.kenar, border: `1px solid ${T.kenar}` }}>
           {[['Randevu kodu', a.code], ['Uzman', st.name], ['Hizmetler', a.serviceIds.map(id => svcOf(state, id).name).join(', ')], ['Süre ve ücret', `${durationOf(state, a.serviceIds)} dk, ${money(priceOf(state, a.serviceIds))}`]].map(([k, v]) => (
             <div key={k} className="px-4 py-3 bg-white"><dt className="text-[12px]" style={{ color: T.ikincil }}>{k}</dt><dd className="font-semibold mt-0.5" style={{ color: T.metin }}>{v}</dd></div>
@@ -386,6 +400,7 @@ function Manage({ state, setState, today, initial }: { state: State; setState: S
               <Badge tone={statusTone(a.status)}>{STATUS_LABEL[a.status]}</Badge>
             </div>
             {msg && <p role="status" className="mx-5 mt-4 text-[13px] px-3 py-2 rounded-xl" style={{ background: T.basariSoft, color: T.basari }}>{msg}</p>}
+            {awaitingTransfer(state, a) && <div className="mx-5 mt-4"><IbanCard amount={a.deposit} code={a.code} /></div>}
             {editable ? (
               <div className="px-5 py-4 space-y-4">
                 <p className="text-[14px]" style={{ color: T.metin }}>

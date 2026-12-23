@@ -3,6 +3,10 @@
    Tüm veriler ziyaretçinin tarayıcısında (localStorage) tutulur.
    ────────────────────────────────────────────────────────────── */
 
+/** Demo banka bilgisi; gerçek bir hesap değildir. */
+export const SALON_BANK = { name: 'Mira Kuaför ve Güzellik Ltd. Şti.', bank: 'Örnek Bankası (demo)', iban: 'TR00 0000 0000 0000 0000 0000 00' };
+export const IBAN_DEADLINE_HOURS = 24;
+
 export const SALON = {
   name: 'Mira Kuaför & Güzellik',
   place: 'Nişantaşı, İstanbul',
@@ -13,6 +17,7 @@ export const SALON = {
 export type Status = 'bekliyor' | 'onayli' | 'geldi' | 'islemde' | 'tamamlandi' | 'gelmedi' | 'iptal';
 export type Channel = 'Online' | 'Telefon' | 'Salonda' | 'Instagram';
 export type Category = 'Saç' | 'Renk' | 'Tırnak' | 'Cilt ve bakım';
+export type PrepayMethod = 'online' | 'iban';
 /** Haftanın günü (0 pazar … 6 cumartesi) → [başlangıç, bitiş] dakika ya da izinli. */
 export type Week = Record<number, [number, number] | null>;
 
@@ -23,13 +28,17 @@ export interface Sale { serviceTotal: number; products: { name: string; price: n
 export interface Appointment {
   id: string; code: string; clientId: string; staffId: string; date: string; start: number; serviceIds: string[];
   status: Status; channel: Channel; deposit: number; createdAt: number; note?: string; sale?: Sale;
+  /** Ön ödemenin nasıl alınacağı: online kartla anında ya da IBAN'a havaleyle (salon onaylar). */
+  depositMethod?: PrepayMethod;
 }
 export interface Block { id: string; staffId: string; date: string; start: number; end: number; reason: string }
-export interface Payment { id: string; ref: string; code: string; kind: 'onodeme' | 'iade' | 'tahsilat'; method: 'Online kart' | 'Kart' | 'Nakit'; amount: number; last4?: string; at: number; note?: string }
+export interface Payment { id: string; ref: string; code: string; kind: 'onodeme' | 'iade' | 'tahsilat'; method: 'Online kart' | 'Kart' | 'Nakit' | 'Havale'; amount: number; last4?: string; at: number; note?: string }
 export interface Message { id: string; channel: 'SMS' | 'E-posta'; to: string; kind: 'onay' | 'hatirlatma' | 'iptal' | 'saat-degisti' | 'tesekkur'; subject: string; code: string; at: number }
 export interface State {
   appointments: Appointment[]; clients: Client[]; services: Service[]; staff: Staff[];
   blocks: Block[]; payments: Payment[]; messages: Message[]; autoConfirm: boolean;
+  /** Salonun ön ödeme yöntemi; eski kayıtlarda yoksa online kart kabul edilir. */
+  prepayMethod?: PrepayMethod;
 }
 
 const H = (h: number, m = 0) => h * 60 + m;
@@ -198,7 +207,13 @@ export function upsertClient(s: State, c: Omit<Client, 'id' | 'tags'>): [State, 
 
 /* ── işlemler ── */
 
-const smsConfirm = (s: State, a: Appointment) =>
+export const prepayMethodOf = (s: State): PrepayMethod => s.prepayMethod ?? 'online';
+/** IBAN kaporası henüz salona ulaşmamış randevu. */
+export const awaitingTransfer = (s: State, a: Appointment) => a.depositMethod === 'iban' && a.deposit > 0 && a.status === 'bekliyor' && depositHeld(s, a.code) === 0;
+
+const smsConfirm = (s: State, a: Appointment) => a.depositMethod === 'iban' && a.deposit > 0
+  ? `${SALON.name}: ${fmtDate(a.date, { day: 'numeric', month: 'long' })} ${fmtTime(a.start)} randevunuz için ${money(a.deposit)} kaporayı ${IBAN_DEADLINE_HOURS} saat içinde ${SALON_BANK.iban} IBAN'a (alıcı: ${SALON_BANK.name}) açıklamaya ${a.code} yazarak gönderin. Kapora ulaşınca randevunuz onaylanır.`
+  :
   `${SALON.name}: ${fmtDate(a.date, { day: 'numeric', month: 'long' })} ${fmtTime(a.start)}, ${staffOf(s, a.staffId).name} ile randevunuz ${a.status === 'bekliyor' ? 'alındı, onaylandığında haber vereceğiz' : 'onaylandı'}. Kod ${a.code}`;
 
 export function addAppointment(s: State, a: Appointment, card?: { last4: string }): State {
@@ -213,6 +228,18 @@ export function addAppointment(s: State, a: Appointment, card?: { last4: string 
     messages: a.channel === 'Salonda' ? s.messages : [...s.messages, ...msgs],
   };
 }
+/** Salon IBAN'a gelen kaporayı görünce: havale kaydı açılır, randevu onaylanır, müşteriye SMS gider. */
+export function confirmTransfer(s: State, a: Appointment): State {
+  const c = clientOf(s, a.clientId);
+  const at = Date.now();
+  return {
+    ...s,
+    appointments: s.appointments.map(x => (x.id === a.id ? { ...x, status: 'onayli' } : x)),
+    payments: [...s.payments, { id: uid(), ref: newRef(), code: a.code, kind: 'onodeme', method: 'Havale', amount: a.deposit, at, note: 'IBAN kaporası' }],
+    messages: [...s.messages, { id: uid(), channel: 'SMS', to: c.phone, kind: 'onay', subject: `${SALON.name}: ${money(a.deposit)} kaporanız ulaştı, ${fmtDate(a.date, { day: 'numeric', month: 'long' })} ${fmtTime(a.start)} randevunuz onaylandı. Kod ${a.code}`, code: a.code, at }],
+  };
+}
+
 export function rescheduleAppointment(s: State, a: Appointment, date: string, start: number, staffId: string): State {
   const next = { ...a, date, start, staffId };
   const c = clientOf(s, a.clientId);
