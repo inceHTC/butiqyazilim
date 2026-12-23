@@ -54,7 +54,7 @@ export const SERVICES = [
     description: 'Randevu sistemleri, yönetim panelleri ve müşteri takip araçları gibi işinize özel web tabanlı yazılımlar.',
     icon: Code,
     details: 'Hazır programların karşılamadığı iş süreçleriniz için tarayıcıdan çalışan, size özel yazılımlar geliştiriyoruz.',
-    image: '/designer.jpg'
+    image: '/ozel-yazilim.webp'
   },
 
 
