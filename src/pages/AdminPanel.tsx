@@ -22,9 +22,19 @@ import {
 } from 'firebase/firestore';
 import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 import { SERVICES, TECHNOLOGIES } from '../constants';
-import { LogOut, Plus, Trash2, LayoutDashboard, PlusCircle, Loader2, Check, Edit3 } from 'lucide-react';
+import { LogOut, Plus, Trash2, LayoutDashboard, PlusCircle, Loader2, Check, Edit3, FolderOpen, Mail } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import SiteCard from '../components/SiteCard';
+import Messages, { messageTime, type ContactMessage } from './admin/Messages';
+
+// Mesajlar sekmesinin en son açıldığı an (yalnızca bu tarayıcıda; "yeni" rozeti için).
+const SEEN_KEY = 'butiq-admin-messages-seen';
+const readSeen = () => {
+  try { return Number(localStorage.getItem(SEEN_KEY)) || 0; } catch { return 0; }
+};
+const writeSeen = (ms: number) => {
+  try { localStorage.setItem(SEEN_KEY, String(ms)); } catch { /* yok say */ }
+};
 
 export default function AdminPanel() {
   const [user, setUser] = useState<User | null>(null);
@@ -34,6 +44,11 @@ export default function AdminPanel() {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [tab, setTab] = useState<'projects' | 'messages'>('projects');
+  const [messages, setMessages] = useState<ContactMessage[]>([]);
+  const [messagesLoading, setMessagesLoading] = useState(false);
+  const [seenAt, setSeenAt] = useState(readSeen);          // rozet: bundan sonra gelenler okunmamış
+  const [highlightSince, setHighlightSince] = useState(seenAt); // kartlarda "Yeni" etiketi
 
   // Yetki listesi istemcide tutulmaz (e-posta pakette görünmesin): firestore.rules'taki isAdmin()
   // yalnızca admine 'contacts' okuma izni verir; bu okuma başarılıysa kullanıcı admindir.
@@ -61,6 +76,7 @@ export default function AdminPanel() {
       if (u && (await isAdmin())) {
         setUser(u);
         fetchProjects();
+        fetchMessages();
       } else if (u) {
         setError('Bu panele erişim yetkiniz bulunmamaktadır.');
         signOut(auth);
@@ -76,6 +92,30 @@ export default function AdminPanel() {
     const data = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
     setProjects(data);
   };
+
+  const fetchMessages = async () => {
+    setMessagesLoading(true);
+    try {
+      const q = query(collection(db, 'contacts'), orderBy('createdAt', 'desc'), limit(300));
+      const snapshot = await getDocs(q);
+      setMessages(snapshot.docs.map(d => ({ id: d.id, ...d.data() } as ContactMessage)));
+    } catch (err: any) {
+      console.error('Mesajlar yüklenemedi:', err);
+      setError('Mesajlar yüklenemedi: ' + (err?.message || 'Bilinmeyen hata'));
+    } finally {
+      setMessagesLoading(false);
+    }
+  };
+
+  const openMessages = () => {
+    setTab('messages');
+    setHighlightSince(seenAt);
+    const now = Date.now();
+    setSeenAt(now);
+    writeSeen(now);
+  };
+
+  const unreadCount = tab === 'messages' ? 0 : messages.filter(m => messageTime(m) > seenAt).length;
 
   const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>, isGallery = false) => {
     const files = e.target.files;
@@ -174,8 +214,13 @@ export default function AdminPanel() {
 
   const handleDelete = async (collectionName: string, id: string) => {
     if (window.confirm('Bu ögeyi silmek istediğinize emin misiniz?')) {
-      await deleteDoc(doc(db, collectionName, id));
-      if (collectionName === 'projects') fetchProjects();
+      try {
+        await deleteDoc(doc(db, collectionName, id));
+        if (collectionName === 'projects') fetchProjects();
+        if (collectionName === 'contacts') setMessages(prev => prev.filter(m => m.id !== id));
+      } catch (err: any) {
+        setError('Silme hatası: ' + (err?.message || 'Bilinmeyen hata'));
+      }
     }
   };
 
@@ -239,11 +284,11 @@ export default function AdminPanel() {
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-12 gap-6">
           <div>
             <h1 className="text-4xl font-display font-medium">Yönetim Paneli</h1>
-            <p className="text-neutral-500 font-light mt-1">Projelerinizi buradan yönetin.</p>
+            <p className="text-neutral-500 font-light mt-1">Projelerinizi ve gelen mesajları buradan yönetin.</p>
           </div>
 
           <div className="flex items-center gap-4">
-            <button
+            {tab === 'projects' && <button
               onClick={() => {
                 setNewItem(initialItemState);
                 setEditingId(null);
@@ -252,7 +297,7 @@ export default function AdminPanel() {
               className="flex items-center gap-2 px-6 py-3 bg-highlight text-on-highlight font-bold rounded-xl hover:bg-highlight/90 transition-colors"
             >
               <PlusCircle size={18} /> Yeni Proje
-            </button>
+            </button>}
             <button
               onClick={handleLogout}
               className="flex items-center gap-2 px-6 py-3 bg-surface border border-neutral-800 text-neutral-400 font-bold rounded-xl hover:text-white transition-all"
@@ -269,6 +314,40 @@ export default function AdminPanel() {
           </div>
         )}
 
+        <div role="tablist" aria-label="Panel bölümleri" className="flex gap-2 mb-10 border-b border-neutral-800">
+          {([
+            { id: 'projects', label: 'Projeler', icon: FolderOpen, count: projects.length, badge: 0 },
+            { id: 'messages', label: 'Mesajlar', icon: Mail, count: messages.length, badge: unreadCount },
+          ] as const).map(t => (
+            <button
+              key={t.id}
+              role="tab"
+              aria-selected={tab === t.id}
+              onClick={() => (t.id === 'messages' ? openMessages() : setTab('projects'))}
+              className={`relative -mb-px flex items-center gap-2 px-5 h-12 text-sm font-semibold border-b-2 transition-colors ${
+                tab === t.id ? 'border-highlight text-primary' : 'border-transparent text-neutral-500 hover:text-neutral-300'
+              }`}
+            >
+              <t.icon size={16} /> {t.label}
+              <span className="text-xs font-normal text-neutral-500">{t.count}</span>
+              {t.badge > 0 && (
+                <span className="ml-1 min-w-5 h-5 px-1.5 rounded-full bg-highlight text-on-highlight text-[11px] font-bold inline-flex items-center justify-center">
+                  {t.badge}
+                </span>
+              )}
+            </button>
+          ))}
+        </div>
+
+        {tab === 'messages' ? (
+          <Messages
+            messages={messages}
+            loading={messagesLoading}
+            seenBefore={highlightSince}
+            onDelete={id => handleDelete('contacts', id)}
+            onRefresh={fetchMessages}
+          />
+        ) : (<>
         <AnimatePresence>
           {isAdding && (
             <motion.div
@@ -447,6 +526,7 @@ export default function AdminPanel() {
             </div>
           )}
         </div>
+        </>)}
       </div>
     </div>
   );
