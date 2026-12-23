@@ -73,9 +73,13 @@ export default function MobileVideoShowcase() {
               bebek giyim mağazası
             </h2>
             <p className="mt-6 max-w-xl text-[16px] leading-[1.8]" style={{ color: 'var(--color-light-secondary)' }}>
-              Sıfırdan geliştirdiğimiz uçtan uca e-ticaret uygulaması. Müşteri ürünleri keşfeder, renk ve
-              beden seçer, sepetini tamamlar ve siparişini takip eder. Ürünler, kampanya görselleri ve
-              siparişler web tabanlı yönetim panelinden yönetilir.
+              Bebek giyim mağazası konseptiyle geliştirdiğimiz bir e-ticaret uygulaması. Müşteri ürünlere
+              göz atıyor, renk ve beden seçip siparişini veriyor, sonra siparişinin durumunu uygulamadan
+              takip ediyor.
+              <br />
+              <br />
+              Ürünler, kampanya görselleri ve gelen siparişler ise tarayıcıdan açılan yönetim panelinden
+              düzenleniyor.
             </p>
 
             <ul className="mt-8 grid sm:grid-cols-2 gap-x-6 gap-y-3">
