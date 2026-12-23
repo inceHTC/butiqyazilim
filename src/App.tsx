@@ -19,6 +19,7 @@ const CorporatePage = lazy(() => import('./pages/CorporatePage'));
 const ServicesPage  = lazy(() => import('./pages/ServicesPage'));
 const DemoRandevu   = lazy(() => import('./pages/DemoRandevu'));
 const DemoOtel      = lazy(() => import('./pages/DemoOtel'));
+const DemoRestoran  = lazy(() => import('./pages/DemoRestoran'));
 
 class ErrorBoundary extends Component<{ children: ReactNode }, { error: Error | null }> {
   state = { error: null };
@@ -105,6 +106,7 @@ function AppShell() {
               <Route path="/fiyatlar"             element={<PricingPage />} />
               <Route path="/demo/randevu"         element={<DemoRandevu />} />
               <Route path="/demo/otel"            element={<DemoOtel />} />
+              <Route path="/demo/restoran"        element={<DemoRestoran />} />
               <Route path="*"                     element={<NotFound />} />
             </Routes>
           </PageTransition>
