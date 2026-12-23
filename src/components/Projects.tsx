@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { motion } from 'motion/react';
-import { PROJECTS as STATIC_PROJECTS } from '../constants';
+import { PROJECTS as STATIC_PROJECTS, VIDEO_PROJECTS } from '../constants';
 import { db } from '../lib/firestore';
 import { collection, getDocs, orderBy, query, limit } from 'firebase/firestore/lite';
 import { ArrowUpRight } from 'lucide-react';
@@ -15,6 +15,9 @@ interface Project {
   image: string;
   tags: string[];
   url: string;
+  video?: string;
+  statusBarBg?: string;
+  statusBarFg?: string;
 }
 
 export default function Projects() {
@@ -49,9 +52,10 @@ export default function Projects() {
     fetchProjects();
   }, []);
 
-  const mergedProjects: Project[] = [...dbProjects];
+  // Ekran kayıtlı proje(ler) her zaman başta; aynı başlıklı Firestore kaydı tekrar gösterilmez.
+  const mergedProjects: Project[] = [...VIDEO_PROJECTS];
 
-  (STATIC_PROJECTS as Project[]).forEach(sp => {
+  [...dbProjects, ...(STATIC_PROJECTS as Project[])].forEach(sp => {
     const exists = mergedProjects.some(
       p => p.title.trim().toLowerCase() === sp.title.trim().toLowerCase()
     );
