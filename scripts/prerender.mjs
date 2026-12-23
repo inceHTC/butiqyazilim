@@ -10,7 +10,8 @@ import { pathToFileURL } from 'node:url';
 const DIST = resolve('dist');
 const SSR_DIR = resolve('dist-ssr');
 
-// Sitemap'teki tüm sayfalar. Yeni bir sayfa eklenince buraya ve sitemap.xml'e eklenmeli.
+// Ön render edilen ve sitemap.xml'e yazılan tüm sayfalar. Yeni sayfa eklenince yalnızca buraya eklenir;
+// sitemap derlemede bu listeden üretilir (public/ altında elle tutulan sitemap yoktur).
 const ROUTES = [
   '/',
   '/hizmetler',
@@ -31,6 +32,17 @@ const ROUTES = [
   '/gizlilik',
   '/kullanim-kosullari',
 ];
+
+const SITE_URL = 'https://butiqyazilim.com.tr';
+
+function buildSitemap(routes) {
+  const urls = routes.map(r => `  <url><loc>${SITE_URL}${r}</loc></url>`).join('\n');
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${urls}
+</urlset>
+`;
+}
 
 const escapeAttr = s =>
   s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -104,6 +116,9 @@ async function main() {
     await writeFile(file, page);
     console.log(`  ✓ ${route.padEnd(22)} → ${file.slice(DIST.length + 1)}  (${head.title})`);
   }
+
+  await writeFile(join(DIST, 'sitemap.xml'), buildSitemap(ROUTES));
+  console.log(`  ✓ sitemap.xml (${ROUTES.length} adres)`);
 
   await rm(SSR_DIR, { recursive: true, force: true });
   console.log(`Ön render tamamlandı: ${pages.length} sayfa.`);

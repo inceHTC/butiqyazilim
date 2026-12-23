@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useSEO } from '../hooks/useSEO';
 import { motion, AnimatePresence } from 'motion/react';
 import { Mail, MapPin, Send, Clock, CheckCircle2 } from 'lucide-react';
@@ -70,6 +70,9 @@ export default function ContactPage() {
 
   const [formState, setFormState] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle');
   const [agreed, setAgreed] = useState(false);
+  // Spam koruması: formun açıldığı an (efektte, ön render'la uyumlu olsun diye).
+  const openedAt = useRef(0);
+  useEffect(() => { openedAt.current = Date.now(); }, []);
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -77,6 +80,12 @@ export default function ContactPage() {
     setFormState('submitting');
     const data = new FormData(e.currentTarget);
     const str = (key: string, max: number) => String(data.get(key) ?? '').trim().slice(0, max);
+    // Bot belirtisi: gizli alan doldurulmuş ya da form 3 saniyeden kısa sürede gönderilmiş.
+    // Bota ipucu vermemek için başarılı gibi görünür ama kayıt yazılmaz.
+    if (str('website', 200) || Date.now() - openedAt.current < 3000) {
+      setFormState('success');
+      return;
+    }
     try {
       await addDoc(collection(db, 'contacts'), {
         name: str('name', 200),
@@ -263,6 +272,14 @@ export default function ContactPage() {
                     className="border p-8 md:p-10 space-y-6"
                     style={{ borderColor: 'var(--color-light-border)', background: 'white', borderRadius: '2px' }}
                   >
+                    {/* Honeypot: insanlar görmez, botlar doldurur. */}
+                    <div aria-hidden="true" style={{ position: 'absolute', left: '-10000px', width: 1, height: 1, overflow: 'hidden' }}>
+                      <label>
+                        Web siteniz
+                        <input type="text" name="website" tabIndex={-1} autoComplete="off" defaultValue="" />
+                      </label>
+                    </div>
+
                     <div className="grid sm:grid-cols-2 gap-5">
                       <Field label="Ad Soyad" name="name" type="text" placeholder="Ahmet Yılmaz" />
                       <Field label="E-posta" name="email" type="email" placeholder="ahmet@firma.com" maxLength={320} />

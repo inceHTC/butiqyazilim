@@ -150,3 +150,22 @@
     letter-spacing: -0.02em;
   }
 }
+
+/* ─── Hareketi azalt ───────────────────────────────
+   İşletim sisteminde "hareketi azalt" açık olan ziyaretçide CSS animasyonları ve
+   geçişler anında biter, sonsuz döngüler durur. Motion animasyonları App.tsx'teki
+   <MotionConfig reducedMotion="user"> ile ayrıca kısılır. */
+@media (prefers-reduced-motion: reduce) {
+  html:focus-within,
+  body {
+    scroll-behavior: auto !important;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

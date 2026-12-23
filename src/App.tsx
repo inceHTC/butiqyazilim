@@ -1,6 +1,6 @@
 import { Suspense, lazy, Component, ReactNode } from 'react';
 import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
-import { motion, AnimatePresence, useScroll, useSpring } from 'motion/react';
+import { motion, AnimatePresence, MotionConfig, useScroll, useSpring } from 'motion/react';
 import Navbar from './components/Navbar';
 import Home from './components/Home';
 import Footer from './components/Footer';
@@ -123,8 +123,11 @@ function AppShell() {
 export default function App() {
   return (
     <ErrorBoundary>
-      <ScrollToTop />
-      <AppShell />
+      {/* reducedMotion="user": ziyaretçi "hareketi azalt" seçtiyse kayma/ölçek animasyonları atlanır, yalnızca opaklık kalır. */}
+      <MotionConfig reducedMotion="user">
+        <ScrollToTop />
+        <AppShell />
+      </MotionConfig>
     </ErrorBoundary>
   );
 }

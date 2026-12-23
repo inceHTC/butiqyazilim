@@ -9,7 +9,7 @@ service cloud.firestore {
     // Helpers
     function isSignedIn() { return request.auth != null; }
     // Yetki kontrolü sunucu tarafında: yalnızca doğrulanmış admin e-postası yazabilir.
-    // AdminPanel.tsx içindeki ADMIN_EMAILS listesiyle aynı tutulmalı.
+    // AdminPanel.tsx yetkiyi 'contacts' okuma denemesiyle anlar; admin eklemek için yalnızca bu liste güncellenir.
     function isAdmin() {
       return isSignedIn() &&
              request.auth.token.email_verified == true &&

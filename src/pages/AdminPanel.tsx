@@ -17,6 +17,7 @@ import {
   doc,
   query,
   orderBy,
+  limit,
   serverTimestamp
 } from 'firebase/firestore';
 import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
@@ -34,8 +35,16 @@ export default function AdminPanel() {
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Whitelist: Sadece yetkili email erişebilir
-  const ADMIN_EMAILS = ['ince.htce@gmail.com'];
+  // Yetki listesi istemcide tutulmaz (e-posta pakette görünmesin): firestore.rules'taki isAdmin()
+  // yalnızca admine 'contacts' okuma izni verir; bu okuma başarılıysa kullanıcı admindir.
+  const isAdmin = async () => {
+    try {
+      await getDocs(query(collection(db, 'contacts'), limit(1)));
+      return true;
+    } catch {
+      return false;
+    }
+  };
   const initialItemState = {
     title: '',
     description: '',
@@ -48,8 +57,8 @@ export default function AdminPanel() {
   const [newItem, setNewItem] = useState(initialItemState);
 
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (u) => {
-      if (u && ADMIN_EMAILS.includes(u.email || '')) {
+    const unsubscribe = onAuthStateChanged(auth, async (u) => {
+      if (u && (await isAdmin())) {
         setUser(u);
         fetchProjects();
       } else if (u) {
@@ -174,11 +183,8 @@ export default function AdminPanel() {
     setError(null);
     try {
       const provider = new GoogleAuthProvider();
-      const result = await signInWithPopup(auth, provider);
-      if (!ADMIN_EMAILS.includes(result.user.email || '')) {
-        await signOut(auth);
-        setError('Bu panele erişim yetkiniz bulunmamaktadır.');
-      }
+      // Yetki kontrolü onAuthStateChanged içinde yapılır.
+      await signInWithPopup(auth, provider);
     } catch (err: any) {
       console.error("Login error:", err);
       if (err.code === 'auth/popup-closed-by-user') {
