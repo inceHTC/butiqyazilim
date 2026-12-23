@@ -99,8 +99,8 @@ export const PROJECTS = [
     url: 'https://butiqyazilim.com.tr/demo/otel',
   },
   {
-    title: 'Restoran Rezervasyon Sistemi (Demo)',
-    description: 'Restoranlar için rezervasyon sistemi: kişi sayısı ve saat seçimi, salon krokisinden masa seçme, akşam servisini yöneten panel. Tarayıcıda canlı deneyebilirsiniz.',
+    title: 'Restoran Rezervasyon ve Yönetim Sistemi (Demo)',
+    description: 'Restoranlar için rezervasyon ve servis yönetimi: krokiden masa seçimi, kapora, bekleme listesi, SMS ve e-posta, zaman çizelgesi, misafir profilleri ve hesap kapatma. Tarayıcıda canlı deneyebilirsiniz.',
     serviceId: 'ozel-yazilim',
     image: '/demo-restoran.webp',
     tags: [] as string[],
