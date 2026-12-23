@@ -32,12 +32,22 @@ const serviceBenefits: Record<string, string[]> = {
     'Yönetim paneli ve raporlar',
     'Müşteri ve sipariş takibi',
   ],
+  'logo-marka-kimligi': [
+    'Logo, renk ve tipografi',
+    'Kurumsal kimlik ve sosyal medya şablonları',
+    'Logo animasyonu ve kullanım kılavuzu',
+  ],
+  'motion-3d-reklam-filmi': [
+    'Sosyal medya motion videoları',
+    '3D (CGI) ürün filmi ve görselleri',
+    'Yapay zekâ destekli reklam filmi',
+  ],
 };
 
 export default function ServicesPage() {
   useSEO({
     title: 'Web Tasarım ve Yazılım Hizmetleri',
-    description: 'Butiq Yazılım e-ticaret, kurumsal web tasarım, kişisel web siteleri ve mobil çözümler konusunda markaya özel hizmetler sunar.',
+    description: 'Butiq Yazılım e-ticaret, kurumsal web tasarım, kişisel web siteleri ve mobil çözümler, özel yazılım, logo ve marka kimliği, motion ve 3D reklam filmi alanlarında markaya özel hizmetler sunar.',
     path: '/hizmetler',
   });
 
@@ -103,13 +113,19 @@ export default function ServicesPage() {
               >
                 <Link to={`/hizmet/${service.id}`} className="group block h-full">
                   <div className="relative aspect-[16/9] overflow-hidden">
-                    <img
-                      src={service.image}
-                      alt={service.title}
-                      className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.035]"
-                      loading="lazy"
-                      decoding="async"
-                    />
+                    {service.image ? (
+                      <img
+                        src={service.image}
+                        alt={service.title}
+                        className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.035]"
+                        loading="lazy"
+                        decoding="async"
+                      />
+                    ) : (
+                      <div className="h-full w-full flex items-center justify-center transition-transform duration-700 group-hover:scale-[1.035]" style={{ background: 'var(--color-light-text)' }} aria-hidden="true">
+                        <service.icon size={72} strokeWidth={1.1} style={{ color: 'var(--color-highlight)' }} />
+                      </div>
+                    )}
                     <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-transparent" />
                     <span
                       className="absolute left-5 top-5 font-mono text-[9px] uppercase tracking-[0.18em]"

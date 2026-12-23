@@ -27,7 +27,7 @@ export default function Hero() {
             className="max-w-[620px]"
           >
             <div className="section-label mb-5 sm:mb-6">
-              Web Tasarım & Özel Yazılım
+              Web Tasarım, Yazılım & Marka
             </div>
 
             <h1
@@ -36,16 +36,17 @@ export default function Hero() {
             >
               İşletmeniz için
               <br />
-              <span style={{ color: 'var(--color-highlight)' }}>web tasarım</span>
+              <span style={{ color: 'var(--color-highlight)' }}>web tasarım,</span>
               <br />
-              ve yazılım.
+              yazılım ve marka.
             </h1>
 
             <p
               className="mt-5 max-w-[520px] text-[15px] leading-relaxed text-secondary sm:mt-6 md:text-[16px]"
             >
-              İhtiyacınıza göre tasarlanan kurumsal siteler, e-ticaret mağazaları
-              ve özel yazılımlar geliştiriyoruz.
+              Kurumsal siteler, e-ticaret mağazaları ve özel yazılımlar geliştiriyor;
+              logonuzu, marka kimliğinizi, sosyal medya videolarınızı ve 3D ürün
+              görsellerinizi de hazırlıyoruz.
             </p>
 
             <div className="mt-6 flex flex-col gap-3 sm:mt-8 sm:flex-row sm:items-center">
@@ -77,6 +78,8 @@ export default function Hero() {
               <span>Kurumsal Siteler</span>
               <span>E-Ticaret</span>
               <span>Özel Yazılım</span>
+              <span>Logo & Marka Kimliği</span>
+              <span>Motion & 3D</span>
             </div>
           </motion.div>
 

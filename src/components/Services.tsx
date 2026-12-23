@@ -103,7 +103,7 @@ export default function Services() {
 
               {/* Right */}
               <div className="flex items-center gap-3 shrink-0">
-                <div className="hidden md:block w-20 h-13 overflow-hidden" style={{ borderRadius: '2px' }}>
+                {service.image && <div className="hidden md:block w-20 h-13 overflow-hidden" style={{ borderRadius: '2px' }}>
                   <img
                     src={service.image}
                     alt={service.title}
@@ -116,7 +116,7 @@ export default function Services() {
                     loading="lazy"
                     decoding="async"
                   />
-                </div>
+                </div>}
                 <div
                   className="w-9 h-9 border flex items-center justify-center"
                   style={{

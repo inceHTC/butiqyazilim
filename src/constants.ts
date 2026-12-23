@@ -3,7 +3,9 @@ import {
   User, 
   Building2, 
   Smartphone,
-  Code
+  Code,
+  Palette,
+  Clapperboard
 } from 'lucide-react';
 
 export const NAV_LINKS = [
@@ -55,6 +57,22 @@ export const SERVICES = [
     icon: Code,
     details: 'Hazır programların karşılamadığı iş süreçleriniz için tarayıcıdan çalışan, size özel yazılımlar geliştiriyoruz.',
     image: '/ozel-yazilim.webp'
+  },
+  {
+    id: 'logo-marka-kimligi',
+    title: 'Logo ve Marka Kimliği',
+    description: 'Logo, renk, yazı karakteri ve kullanım kurallarıyla markanıza tek ve tutarlı bir görsel dil.',
+    icon: Palette,
+    details: 'Logonuzu, renk paletinizi ve tipografinizi birlikte tasarlıyor; web sitenizden ambalajınıza, sosyal medyanızdan tabelanıza kadar her yerde aynı görünen bir marka kimliği kuruyoruz.',
+    image: '/logo-marka.webp'
+  },
+  {
+    id: 'motion-3d-reklam-filmi',
+    title: 'Motion, 3D ve Reklam Filmi',
+    description: 'Sosyal medya videoları, 3D ürün görselleri ve yapay zekâ destekli reklam filmleri.',
+    icon: Clapperboard,
+    details: 'Markanızı hareketle anlatan motion tasarım, ürününüz daha üretilmeden çekilebilen 3D (CGI) ürün filmleri ve görselleri, yapay zekâ destekli reklam filmleri hazırlıyoruz.',
+    image: '/motion-3d.webp'
   },
 
 

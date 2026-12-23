@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from 'motion/react';
 import { PROJECTS as STATIC_PROJECTS, SERVICES } from '../constants';
 import { db } from '../lib/firebase';
 import { collection, query, where, getDocs } from 'firebase/firestore';
-import { ArrowLeft, ArrowUpRight, ExternalLink, X, Maximize2, ChevronLeft, ChevronRight, Check } from 'lucide-react';
+import { ArrowLeft, ArrowUpRight, ExternalLink, X, Maximize2, ChevronLeft, ChevronRight, Check, Globe } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import PhoneFrame from '../components/PhoneFrame';
 import MobileVideoShowcase from '../components/MobileVideoShowcase';
@@ -36,6 +36,8 @@ const SERVICE_INFO: Record<string, {
   seoTitle: string;
   seoDescription: string;
   faqs: { q: string; a: string }[];
+  /** Hizmeti yürüten ekip üyesi. */
+  expert?: { name: string; role: string; photo: string; note: string; website?: string };
 }> = {
   'e-commerce': {
     eyebrow: 'E-ticaret sitesi kurulumu',
@@ -129,6 +131,48 @@ const SERVICE_INFO: Record<string, {
       { q: 'Randevu sistemi nasıl çalışıyor?', a: 'Müşterileriniz hizmet, uzman ve uygun saati seçerek randevu alır; siz de yönetim panelinden randevuları onaylar, saat kapatır ve günün doluluğunu görürsünüz. Örnek sistemi bu sayfadaki demo üzerinden canlı deneyebilirsiniz.' },
       { q: 'Yazılımı telefondan da kullanabilir miyim?', a: 'Evet. Geliştirdiğimiz yazılımlar tarayıcıdan çalışır; telefon, tablet ve bilgisayarda ek kurulum gerekmeden kullanılır.' },
       { q: 'Süre ve fiyat nasıl belirleniyor?', a: 'Önce iş süreçlerinizi dinleyip hangi ekranların ve özelliklerin gerektiğini birlikte netleştiriyoruz. Kapsam yazılı olarak belirlendikten sonra süreyi ve fiyatı içeren teklif hazırlıyoruz.' },
+    ],
+  },
+  'logo-marka-kimligi': {
+    eyebrow: 'Logo ve marka kimliği',
+    headline: 'Her yerde aynı görünen, akılda kalan bir marka.',
+    intro: 'Logo tek başına marka değildir; renkleri, yazı karakterleri ve kullanım kurallarıyla birlikte çalışır. Markanızın kime, ne söylediğini birlikte netleştiriyor; logodan kurumsal kimliğe, sosyal medya şablonlarından logo animasyonuna kadar tek bir görsel dil kuruyoruz. Web sitenizi de aynı ekip tasarladığı için kimlik siteye birebir taşınır.',
+    suitable: ['Yeni kurulan işletmeler ve girişimler', 'Logosu eskimiş ya da tutarsız kullanılan markalar', 'Yeni ürün veya alt marka çıkaran firmalar', 'Web sitesiyle birlikte kimliğini yenilemek isteyenler'],
+    features: ['Logo tasarımı ve alternatif kullanımlar', 'Renk paleti ve tipografi seçimi', 'Kurumsal kimlik (kartvizit, antetli kâğıt, e-posta imzası)', 'Sosyal medya şablonları', 'Logo animasyonu', 'Marka kullanım kılavuzu'],
+    benefits: ['Profesyonel ve güven veren ilk izlenim', 'Her mecrada tutarlı görünüm', 'Tasarım işlerinde zaman kazancı', 'Rakiplerden ayrışan bir kimlik'],
+    process: ['Marka, hedef kitle ve rakip analizi; moodboard', 'Logo ve kimlik önerileri, birlikte seçim ve revizyon', 'Kılavuz ve tüm teslim dosyalarının hazırlanması'],
+    price: 'Projeye özel',
+    priceLabel: 'Fiyatlandırma',
+    priceNote: 'Yalnızca logo mu, yoksa kurumsal kimlik ve sosyal medya şablonlarıyla birlikte mi istediğinize göre teklif hazırlıyoruz.',
+    seoTitle: 'Logo Tasarımı ve Kurumsal Kimlik',
+    expert: { name: 'Oğuz Kaya', role: 'Görsel / Sanat Yönetmeni', photo: '/oguz-kaya.webp', note: 'Bu hizmeti Oğuz yürütür; fikirden teslimata kadar doğrudan onunla çalışırsınız.', website: 'https://www.designeroguz.com/' },
+    seoDescription: 'Logo tasarımı, renk paleti, tipografi, kurumsal kimlik, sosyal medya şablonları ve logo animasyonu. Markanız için tutarlı bir görsel dil kuralım; teklif alın.',
+    faqs: [
+      { q: 'Logo tasarımı süreci nasıl ilerliyor?', a: 'Önce markanızı, hedef kitlenizi ve beğendiğiniz ya da beğenmediğiniz örnekleri konuşuyoruz. Bunu bir moodboard ile netleştirdikten sonra logo önerilerini sunuyor, seçtiğiniz yön üzerinde revizyonlarla ilerliyoruz.' },
+      { q: 'Teslimde hangi dosyaları alıyorum?', a: 'Logonun vektörel (SVG, PDF, AI) ve görsel (PNG, JPG) dosyalarını; renkli, tek renk, açık ve koyu zemin versiyonlarıyla teslim ediyoruz. Renk kodları ve yazı karakterleri kullanım kılavuzunda yer alır.' },
+      { q: 'Logonun hakları kime ait oluyor?', a: 'Ödeme tamamlandığında seçilen logo ve kimlik çalışmasının kullanım hakları size devredilir. Marka tescil başvurusunu siz ya da bir marka vekili üzerinden yapabilirsiniz.' },
+      { q: 'Logoyu web sitesiyle birlikte yaptırabilir miyim?', a: 'Evet. Kimlik ve web sitesi birlikte planlandığında renkler, yazı karakterleri ve görsel dil siteye en baştan doğru yansır; ayrı ayrı yaptırmaya göre süreç de kısalır.' },
+    ],
+  },
+  'motion-3d-reklam-filmi': {
+    eyebrow: 'Motion, 3D ve reklam filmi',
+    headline: 'Markanız hareket ettiğinde ne söylüyor?',
+    intro: 'Kaydırılıp geçilmeyen videolar hazırlıyoruz. Sosyal medya için motion tasarım ve hareketli afişler; ürününüz daha üretilmeden kamerada olan 3D (CGI) ürün filmleri ve e-ticaret görselleri; çekim, 3D ve yapay zekâyı işe göre birleştiren reklam filmleri. Fikirden teslimata kadar sanat yönetimini tek elden yürütüyoruz.',
+    suitable: ['Sosyal medyada video ile öne çıkmak isteyen markalar', 'Ürününü lansmandan önce tanıtmak isteyen firmalar', 'E-ticaret için stüdyo çekimine alternatif arayanlar', 'Bir hizmeti ya da uygulamayı kısa filmle anlatmak isteyenler'],
+    features: ['Sosyal medya motion videoları ve reels', 'Hareketli afiş ve kinetik tipografi', '3D (CGI) ürün filmi', 'E-ticaret için 3D ürün görselleri', 'Yapay zekâ destekli reklam filmi', 'Tanıtım ve bilgilendirme (explainer) filmi', 'Logo animasyonu', 'Konsept, storyboard ve sanat yönetimi'],
+    benefits: ['Kaydırıp geçilmeyen içerik', 'Çekim ve stüdyo maliyeti olmadan ürün görüntüsü', 'Her mecraya uygun formatlar (9:16, 1:1, 16:9)', 'Kampanya boyunca tutarlı görsel dil'],
+    process: ['Fikir, konsept ve storyboard', 'Animasyon, 3D ve yapay zekâ üretimi; ara onaylar', 'Ses, renk, son kontrol ve mecraya göre teslim'],
+    price: 'Projeye özel',
+    priceLabel: 'Fiyatlandırma',
+    priceNote: 'Video süresine, 3D modelleme ihtiyacına, adet ve format sayısına göre teklif hazırlıyoruz.',
+    seoTitle: 'Motion Tasarım, 3D Ürün Filmi ve Reklam Filmi',
+    expert: { name: 'Oğuz Kaya', role: 'Görsel / Sanat Yönetmeni', photo: '/oguz-kaya.webp', note: 'Bu hizmeti Oğuz yürütür; fikirden teslimata kadar doğrudan onunla çalışırsınız.', website: 'https://www.designeroguz.com/' },
+    seoDescription: 'Sosyal medya motion videoları, 3D (CGI) ürün filmi ve e-ticaret ürün görselleri, yapay zekâ destekli reklam filmi ve logo animasyonu. Konseptten teslimata; teklif alın.',
+    faqs: [
+      { q: '3D (CGI) ürün filmi nedir, ne zaman tercih edilir?', a: 'Ürününüzün bilgisayarda birebir 3D modelini kurup ışık, malzeme ve kamera hareketleriyle film ya da görsel olarak hazırlamaktır. Ürün henüz üretilmediyse, çekimi zor ya da pahalıysa veya gerçekte çekilemeyecek sahneler istiyorsanız tercih edilir.' },
+      { q: 'Yapay zekâ ile reklam filmi nasıl hazırlanıyor?', a: 'Konsept ve storyboard yine elle kurgulanır; bazı planlar yapay zekâ araçlarıyla üretilir, ardından animasyon, 3D ve kurgu ile birleştirilip markanıza göre düzenlenir. Her işin yapay zekâ ile yapılması gerekmez; hangi planda çekim, 3D ya da yapay zekâ kullanılacağına iş başında birlikte karar veriyoruz.' },
+      { q: 'Videolar hangi formatlarda teslim ediliyor?', a: 'Instagram ve TikTok için dikey (9:16), gönderiler için kare (1:1) ve YouTube ya da web sitesi için yatay (16:9) olarak; ihtiyaç duyulan mecralara göre ayrı ayrı teslim ediyoruz.' },
+      { q: 'Ürün fotoğrafım yoksa 3D görsel yapılabilir mi?', a: 'Evet. Ürünün ölçüleri, teknik çizimi ya da farklı açılardan çekilmiş referans fotoğraflarıyla 3D modeli oluşturabiliyoruz. Ne kadar detaylı referans olursa model o kadar gerçekçi olur.' },
     ],
   },
 };
@@ -638,6 +682,16 @@ export default function ProjectDetail({ forcedServiceId }: { forcedServiceId?: s
                   >
                     {info.headline}
                   </h2>
+                  {info.expert && (
+                    <figure className="mt-8 flex items-center gap-4 p-4 border bg-white" style={{ borderColor: 'var(--color-light-border)', borderRadius: '16px' }}>
+                      <img src={info.expert.photo} alt={info.expert.name} width={72} height={72} className="w-[72px] h-[72px] rounded-full object-cover shrink-0" loading="lazy" decoding="async" />
+                      <figcaption className="min-w-0">
+                        <p className="text-[16px] font-bold leading-tight" style={{ color: 'var(--color-light-text)' }}>{info.expert.name}</p>
+                        <p className="text-[13px] mt-0.5" style={{ color: 'var(--color-light-secondary)' }}>{info.expert.role}</p>
+                        <p className="text-[12.5px] mt-2 leading-relaxed" style={{ color: 'var(--color-light-secondary)' }}>{info.expert.note}</p>
+                      </figcaption>
+                    </figure>
+                  )}
                 </div>
                 <div>
                   <p className="text-[16px] leading-[1.8]" style={{ color: 'var(--color-light-secondary)' }}>{info.intro}</p>
@@ -879,6 +933,32 @@ export default function ProjectDetail({ forcedServiceId }: { forcedServiceId?: s
                 ))}
               </div>
             )
+          ) : seoInfo?.expert?.website ? (
+            <a
+              href={seoInfo.expert.website}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group flex flex-col sm:flex-row sm:items-center justify-between gap-6 p-7 sm:p-10 border bg-white transition-colors hover:bg-[var(--color-light-alt)]"
+              style={{ borderColor: 'var(--color-light-border)', borderRadius: '16px' }}
+            >
+              <div className="flex items-center gap-5">
+                <img src={seoInfo.expert.photo} alt="" width={64} height={64} className="w-16 h-16 rounded-full object-cover shrink-0" loading="lazy" decoding="async" />
+                <div>
+                  <p className="text-[18px] sm:text-[20px] font-bold leading-snug" style={{ color: 'var(--color-light-text)' }}>
+                    {seoInfo.expert.name.split(' ')[0]}’un çalışmalarını web sitesinde inceleyin
+                  </p>
+                  <p className="mt-1 text-[14px]" style={{ color: 'var(--color-light-secondary)' }}>
+                    Marka kimlikleri, motion filmler ve 3D ürün çalışmaları: {new URL(seoInfo.expert.website).hostname.replace(/^www\./, '')}
+                  </p>
+                </div>
+              </div>
+              <span
+                className="shrink-0 h-11 px-5 inline-flex items-center gap-2.5 text-[13px] font-semibold"
+                style={{ background: 'var(--color-light-text)', color: '#fff', borderRadius: '2px' }}
+              >
+                <Globe size={16} /> {new URL(seoInfo.expert.website).hostname.replace(/^www\./, '')} <ArrowUpRight size={14} className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+              </span>
+            </a>
           ) : (
             <div
               className="py-24 text-center border"
