@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
 import { useSEO } from '../hooks/useSEO';
 import { motion } from 'motion/react';
-import { db } from '../lib/firebase';
-import { collection, query, getDocs, orderBy } from 'firebase/firestore';
+import { db } from '../lib/firestore';
+import { collection, query, getDocs, orderBy } from 'firebase/firestore/lite';
 import { PROJECTS as STATIC_PROJECTS } from '../constants';
 import { Link } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';

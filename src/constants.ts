@@ -31,7 +31,7 @@ export const SERVICES = [
     description: 'Şirketinizin vizyonunu yansıtan, modern ve mobil uyumlu web siteleri.',
     icon: Building2,
     details: 'İşletmenizi profesyonel bir şekilde tanıtan, hızlı ve güvenilir web sayfaları.',
-    image: '/kurumsal1.jpg'
+    image: '/kurumsal1.webp'
   },
   {
     id: 'personal',
@@ -39,7 +39,7 @@ export const SERVICES = [
     description: 'Projelerinizi ve özgeçmişinizi paylaşabileceğiniz şık kişisel sayfalar.',
     icon: User,
     details: 'Profesyonel imajınızı destekleyen, özgün ve sade tasarımlı portfolyo siteleri.',
-    image: '/kisisel.jpg'
+    image: '/kisisel.webp'
   },
 
   {
@@ -48,7 +48,7 @@ export const SERVICES = [
     description: 'Mobil veya sıfırdan e-ticaret uygulaması dahil, telefon öncelikli dijital çözümler.',
     icon: Smartphone,
     details: 'Mevcut e-ticaret siteniz için mobil uygulama veya sıfırdan özel bir e-ticaret uygulaması; her cihazda sorunsuz çalışan kullanıcı deneyimi.',
-    image: '/mobile.jpg'
+    image: '/mobile.webp'
   },
   {
     id: 'ozel-yazilim',
@@ -82,7 +82,7 @@ export const PROCESS = [
   {
     title: 'Keşif ve planlama',
     description: 'Hedefinizi, kullanıcılarınızı ve projenin kapsamını birlikte netleştiriyoruz.',
-    image: '/designer.jpg',
+    image: '/designer.webp',
     imageAlt: 'Arayüz taslakları üzerinde çalışan tasarımcı'
   },
   {
@@ -94,7 +94,7 @@ export const PROCESS = [
   {
     title: 'Yayın ve destek',
     description: 'Son kontrolleri tamamlayıp projenizi yayına alıyor, yayın sonrası destek kapsamını teklifinizde netleştiriyoruz.',
-    image: '/hosting.jpg',
+    image: '/hosting.webp',
     imageAlt: 'Web hosting ve yayın altyapısı'
   }
 ];

@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import type React from 'react';
 
 interface PhoneFrameProps {
@@ -246,8 +247,11 @@ export default function PhoneFrame({
   Kayıt üstteki durum çubuğu kırpılmış olarak beklenir; kenar kırpması uygulanmaz.
 */
 function PhoneVideo({ src, poster, label }: { src: string; poster?: string; label: string }) {
-  const reduceMotion =
-    typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  // Tercih efektte okunur ki ilk render ön render HTML'iyle aynı olsun (hydrate).
+  const [reduceMotion, setReduceMotion] = useState(false);
+  useEffect(() => {
+    setReduceMotion(!!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
+  }, []);
   return (
     <video
       src={src}

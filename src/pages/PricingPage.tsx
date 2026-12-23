@@ -165,7 +165,7 @@ export default function PricingPage() {
                   </div>
                   <div className="relative overflow-hidden aspect-[16/10]">
                     <img
-                      src="/kurumsal1.jpg"
+                      src="/kurumsal1.webp"
                       alt="Markaya özel web tasarım örneği"
                       className="w-full h-full object-cover"
                     />
@@ -264,9 +264,9 @@ export default function PricingPage() {
 
           <div className="grid md:grid-cols-3 gap-5">
             {[
-              { title: 'Kurumsal Site', category: 'Kurumsal', image: '/kurumsal1.jpg', link: '/hizmet/corporate' },
+              { title: 'Kurumsal Site', category: 'Kurumsal', image: '/kurumsal1.webp', link: '/hizmet/corporate' },
               { title: 'E-Ticaret', category: 'Mağaza', image: '/e-tic.jpg', link: '/hizmet/e-commerce' },
-              { title: 'Kişisel Portfolyo', category: 'Portfolyo', image: '/kisisel.jpg', link: '/hizmet/personal' },
+              { title: 'Kişisel Portfolyo', category: 'Portfolyo', image: '/kisisel.webp', link: '/hizmet/personal' },
             ].map((project, i) => (
               <Reveal key={project.title} delay={i * 0.07}>
                 <Link to={project.link} className="group block">

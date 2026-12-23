@@ -34,15 +34,16 @@ const CLOSE_END = 0.96;
 
 function useDeviceSize() {
   const calc = () => {
-    if (typeof window === 'undefined') return 280;
     const vw = window.innerWidth;
     const vh = window.innerHeight;
     // Açıkken genişlik 2W olur → yatayda sığmalı; yükseklik ASPECT·W → dikeyde sığmalı
     return Math.round(Math.max(140, Math.min(310, (vw - 40) / 2, (vh * 0.56) / ASPECT)));
   };
-  const [w, setW] = useState(calc);
+  // İlk render ön render HTML'iyle aynı olmalı (hydrate); gerçek boyut efektte ölçülür.
+  const [w, setW] = useState(280);
   useEffect(() => {
     const onResize = () => setW(calc());
+    onResize();
     window.addEventListener('resize', onResize);
     return () => window.removeEventListener('resize', onResize);
   }, []);
@@ -50,8 +51,10 @@ function useDeviceSize() {
 }
 
 function useClock() {
-  const [now, setNow] = useState(() => new Date());
+  // Ön render'daki sabit saatle başla (hydrate uyuşsun), açılınca gerçek saate geç.
+  const [now, setNow] = useState(() => new Date(2026, 0, 1, 9, 41));
   useEffect(() => {
+    setNow(new Date());
     const t = window.setInterval(() => setNow(new Date()), 30_000);
     return () => window.clearInterval(t);
   }, []);

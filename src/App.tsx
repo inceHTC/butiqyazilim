@@ -68,7 +68,9 @@ function ScrollProgressBar() {
 function PageTransition({ children }: { children: ReactNode }) {
   const location = useLocation();
   return (
-    <AnimatePresence mode="wait">
+    // initial={false}: ilk açılışta sayfa görünür gelir (ön render HTML'i opacity:0 ile gizlenmez);
+    // geçiş animasyonu yalnızca site içi gezinmede oynar.
+    <AnimatePresence mode="wait" initial={false}>
       <motion.div
         key={location.pathname}
         initial={{ opacity: 0, y: 12 }}

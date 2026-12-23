@@ -1,8 +1,8 @@
 import { useParams, Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'motion/react';
 import { PROJECTS as STATIC_PROJECTS, SERVICES } from '../constants';
-import { db } from '../lib/firebase';
-import { collection, query, where, getDocs } from 'firebase/firestore';
+import { db } from '../lib/firestore';
+import { collection, query, where, getDocs } from 'firebase/firestore/lite';
 import { ArrowLeft, ArrowUpRight, ExternalLink, X, Maximize2, ChevronLeft, ChevronRight, Check, Globe } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import PhoneFrame from '../components/PhoneFrame';
@@ -22,6 +22,10 @@ interface Project {
 
 /* Henüz projesi olmayan bu hizmetlerde "Örnek projeler" bölümü boş mesajla değil, hiç gösterilmez. */
 const HIDE_EMPTY_PROJECTS = new Set(['logo-marka-kimligi', 'motion-3d-reklam-filmi']);
+
+// Paylaşım önizlemesi (OG) için JPG: LinkedIn vb. WebP göstermez. Bu görsellerin JPG kopyası public/ altında duruyor.
+const OG_JPG = new Set(['/designer.webp', '/hosting.webp', '/kisisel.webp', '/kurumsal1.webp', '/mobile.webp']);
+const ogImage = (src: string) => (OG_JPG.has(src) ? src.replace(/\.webp$/, '.jpg') : src);
 
 const SERVICE_INFO: Record<string, {
   eyebrow: string;
@@ -443,7 +447,7 @@ export default function ProjectDetail({ forcedServiceId }: { forcedServiceId?: s
       ? `${service.details} Butiq Yazılım ile profesyonel ${service.title.toLocaleLowerCase('tr-TR')} hizmetleri. Proje kapsamını birlikte belirleyelim.`
       : 'Butiq Yazılım web tasarım ve yazılım geliştirme hizmet detayları.'),
     path: `/hizmet/${serviceId}`,
-    image: service?.image ? `https://butiqyazilim.com.tr${service.image}` : undefined,
+    image: service?.image ? `https://butiqyazilim.com.tr${ogImage(service.image)}` : undefined,
   });
 
   useEffect(() => {

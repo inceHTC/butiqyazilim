@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
-import { collection, getDocs, orderBy, query, limit as fsLimit } from 'firebase/firestore';
-import { db } from '../lib/firebase';
+import { collection, getDocs, orderBy, query, limit as fsLimit } from 'firebase/firestore/lite';
+import { db } from '../lib/firestore';
 import { PROJECTS as STATIC_PROJECTS } from '../constants';
 
 export interface FeaturedProject {

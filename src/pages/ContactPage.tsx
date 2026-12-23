@@ -2,8 +2,8 @@ import React, { useState } from 'react';
 import { useSEO } from '../hooks/useSEO';
 import { motion, AnimatePresence } from 'motion/react';
 import { Mail, MapPin, Send, Clock, CheckCircle2 } from 'lucide-react';
-import { db } from '../lib/firebase';
-import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
+import { db } from '../lib/firestore';
+import { collection, addDoc, serverTimestamp } from 'firebase/firestore/lite';
 import { WHATSAPP_URL } from '../lib/whatsapp';
 
 function WhatsAppIcon({ size = 24 }: { size?: number }) {

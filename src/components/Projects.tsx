@@ -1,8 +1,8 @@
 import { useState, useEffect } from 'react';
 import { motion } from 'motion/react';
 import { PROJECTS as STATIC_PROJECTS } from '../constants';
-import { db } from '../lib/firebase';
-import { collection, getDocs, orderBy, query, limit } from 'firebase/firestore';
+import { db } from '../lib/firestore';
+import { collection, getDocs, orderBy, query, limit } from 'firebase/firestore/lite';
 import { ArrowUpRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import SiteCard from './SiteCard';
