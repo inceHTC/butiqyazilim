@@ -257,8 +257,9 @@ function Checkout({ state, setState, search, selection, onBack, onDone }: {
   const guests = search.adults + search.children;
   const [extras, setExtras] = useState<string[]>([]);
   const [g, setG] = useState({ first: '', last: '', email: '', phone: '', note: '' });
-  const [card, setCard] = useState({ holder: '', number: '', exp: '', cvc: '' });
-  const [accept, setAccept] = useState(false);
+  // Test kartı seçili gelir; misafir isterse başka kart girer.
+  const [card, setCard] = useState(TEST_CARD);
+  const [otherCard, setOtherCard] = useState(false);
   const [err, setErr] = useState<Record<string, string>>({});
   const [phase, setPhase] = useState<'form' | 'isleniyor' | 'red'>('form');
   const q = quote(t.id, selection.plan, search.checkIn, search.checkOut, guests, extras);
@@ -275,11 +276,10 @@ function Checkout({ state, setState, search, selection, onBack, onDone }: {
     if (!/^\S+@\S+\.\S+$/.test(g.email)) x.email = 'Geçerli bir e-posta adresi yazın; onay e-postası buraya gelir.';
     if (!/^0?5\d{9}$/.test(g.phone.replace(/\D/g, ''))) x.phone = 'Cep telefonunuzu 05 ile başlayarak yazın.';
     if (card.holder.trim().length < 3) x.holder = 'Kart üzerindeki adı yazın.';
-    if (!luhn(card.number)) x.number = 'Kart numarası geçersiz. Test için “Test kartını kullan”a basın.';
+    if (!luhn(card.number)) x.number = 'Kart numarası geçersiz. Kontrol edip tekrar yazın.';
     const [mm, yy] = card.exp.split('/').map(Number);
     if (!mm || mm > 12 || !yy || 2000 + yy < new Date().getFullYear()) x.exp = 'Son kullanma tarihini AA/YY olarak yazın.';
     if (!/^\d{3,4}$/.test(card.cvc)) x.cvc = '3 haneli güvenlik kodu.';
-    if (!accept) x.accept = 'Devam etmek için iptal koşullarını onaylayın.';
     setErr(x);
     if (Object.keys(x).length) return;
     if (availableCount(state, t.id, search.checkIn, search.checkOut) === 0) { setErr({ form: 'Bu oda tipinin son odası az önce satıldı. Lütfen başka bir oda seçin.' }); return; }
@@ -310,6 +310,9 @@ function Checkout({ state, setState, search, selection, onBack, onDone }: {
         <section aria-labelledby="h-misafir">
           <h2 id="h-misafir" className="text-[18px] font-bold mb-4" style={{ color: T.metin }}>Misafir bilgileri</h2>
           <div className="grid sm:grid-cols-2 gap-4">
+            <div className="sm:col-span-2 -mt-1 -mb-1">
+              <button type="button" onClick={() => setG({ ...g, first: 'Deniz', last: 'Yılmaz', email: 'deniz.yilmaz@ornek.com', phone: '0532 123 45 67' })} className={`text-[13px] font-semibold underline underline-offset-2 ${focusRing}`} style={{ color: T.mavi, outlineColor: T.mavi }}>Örnek bilgilerle doldur</button>
+            </div>
             <Field label="Ad" error={err.first}><input className={inputCls} style={inputStyle(!!err.first)} autoComplete="given-name" value={g.first} onChange={e => setG({ ...g, first: e.target.value })} /></Field>
             <Field label="Soyad" error={err.last}><input className={inputCls} style={inputStyle(!!err.last)} autoComplete="family-name" value={g.last} onChange={e => setG({ ...g, last: e.target.value })} /></Field>
             <Field label="E-posta" error={err.email} hint="Onay e-postası bu adrese gönderilir (demo)."><input className={inputCls} style={inputStyle(!!err.email)} type="email" autoComplete="email" value={g.email} onChange={e => setG({ ...g, email: e.target.value })} /></Field>
@@ -344,27 +347,43 @@ function Checkout({ state, setState, search, selection, onBack, onDone }: {
             <h2 id="h-odeme" className="text-[18px] font-bold" style={{ color: T.metin }}>Ödeme</h2>
             <Badge tone="warning">Test modu, gerçek ödeme alınmaz</Badge>
           </div>
-          <div className="p-4 sm:p-5 rounded-xl space-y-4" style={{ border: `1px solid ${T.kum}`, background: T.panel }}>
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <p className="inline-flex items-center gap-2 text-[14px] font-semibold" style={{ color: T.metin }}><CreditCard size={16} /> Kredi veya banka kartı</p>
-              <button type="button" onClick={() => setCard(TEST_CARD)} className={`text-[13px] font-semibold underline underline-offset-2 ${focusRing}`} style={{ color: T.mavi, outlineColor: T.mavi }}>Test kartını kullan</button>
+          {!otherCard ? (
+            <div className="space-y-3">
+              <div role="radio" aria-checked="true" aria-label="Test kartı seçili: Visa, sonu 4242" className="flex items-center gap-4 p-4 rounded-xl" style={{ border: `2px solid ${T.mavi}`, background: T.maviSoft }}>
+                <span className="w-12 h-8 rounded-md flex items-center justify-center text-[11px] font-extrabold italic shrink-0" style={{ background: '#1A1F71', color: '#fff' }}>VISA</span>
+                <span className="flex-1 min-w-0">
+                  <span className="block text-[15px] font-semibold tabular-nums" style={{ color: T.metin }}>•••• •••• •••• 4242</span>
+                  <span className="block text-[12px]" style={{ color: T.ikincil }}>{TEST_CARD.holder}, son kullanma {TEST_CARD.exp}</span>
+                </span>
+                <span className="inline-flex items-center gap-1.5 text-[13px] font-semibold shrink-0" style={{ color: T.mavi }}>
+                  <span className="w-5 h-5 rounded-full flex items-center justify-center" style={{ background: T.mavi }}><Check size={12} color="#fff" strokeWidth={3} /></span>
+                  Test kartı seçili
+                </span>
+              </div>
+              <button type="button" onClick={() => { setOtherCard(true); setCard({ holder: '', number: '', exp: '', cvc: '' }); }} className={`text-[13px] font-semibold underline underline-offset-2 ${focusRing}`} style={{ color: T.mavi, outlineColor: T.mavi }}>Başka kart kullan</button>
             </div>
-            <Field label="Kart üzerindeki ad" error={err.holder}><input className={inputCls} style={inputStyle(!!err.holder)} autoComplete="off" value={card.holder} onChange={e => setCard({ ...card, holder: e.target.value })} /></Field>
-            <Field label="Kart numarası" error={err.number}><input className={`${inputCls} tabular-nums`} style={inputStyle(!!err.number)} inputMode="numeric" autoComplete="off" placeholder="0000 0000 0000 0000" value={card.number} onChange={e => setCard({ ...card, number: fmtCard(e.target.value) })} /></Field>
-            <div className="grid grid-cols-2 gap-4">
-              <Field label="Son kullanma" error={err.exp}><input className={`${inputCls} tabular-nums`} style={inputStyle(!!err.exp)} inputMode="numeric" autoComplete="off" placeholder="AA/YY" value={card.exp} onChange={e => setCard({ ...card, exp: fmtExp(e.target.value) })} /></Field>
-              <Field label="Güvenlik kodu" error={err.cvc}><input className={`${inputCls} tabular-nums`} style={inputStyle(!!err.cvc)} inputMode="numeric" autoComplete="off" placeholder="123" value={card.cvc} onChange={e => setCard({ ...card, cvc: e.target.value.replace(/\D/g, '').slice(0, 4) })} /></Field>
+          ) : (
+            <div className="p-4 sm:p-5 rounded-xl space-y-4" style={{ border: `1px solid ${T.kum}`, background: T.panel }}>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="inline-flex items-center gap-2 text-[14px] font-semibold" style={{ color: T.metin }}><CreditCard size={16} /> Kredi veya banka kartı</p>
+                <button type="button" onClick={() => { setOtherCard(false); setCard(TEST_CARD); }} className={`text-[13px] font-semibold underline underline-offset-2 ${focusRing}`} style={{ color: T.mavi, outlineColor: T.mavi }}>Test kartına dön</button>
+              </div>
+              <Field label="Kart üzerindeki ad" error={err.holder}><input className={inputCls} style={inputStyle(!!err.holder)} autoComplete="off" value={card.holder} onChange={e => setCard({ ...card, holder: e.target.value })} /></Field>
+              <Field label="Kart numarası" error={err.number}><input className={`${inputCls} tabular-nums`} style={inputStyle(!!err.number)} inputMode="numeric" autoComplete="off" placeholder="0000 0000 0000 0000" value={card.number} onChange={e => setCard({ ...card, number: fmtCard(e.target.value) })} /></Field>
+              <div className="grid grid-cols-2 gap-4">
+                <Field label="Son kullanma" error={err.exp}><input className={`${inputCls} tabular-nums`} style={inputStyle(!!err.exp)} inputMode="numeric" autoComplete="off" placeholder="AA/YY" value={card.exp} onChange={e => setCard({ ...card, exp: fmtExp(e.target.value) })} /></Field>
+                <Field label="Güvenlik kodu" error={err.cvc}><input className={`${inputCls} tabular-nums`} style={inputStyle(!!err.cvc)} inputMode="numeric" autoComplete="off" placeholder="123" value={card.cvc} onChange={e => setCard({ ...card, cvc: e.target.value.replace(/\D/g, '').slice(0, 4) })} /></Field>
+              </div>
+              <p className="text-[12px]" style={{ color: T.ikincil }}>Reddedilen ödemeyi görmek için {DECLINE_CARD} numarasını deneyin.</p>
             </div>
-            <p className="text-[12px] flex gap-2" style={{ color: T.ikincil }}>
-              <Lock size={13} className="shrink-0 mt-0.5" />
-              Demo: kart bilgisi hiçbir yere gönderilmez ve saklanmaz; yalnızca son 4 hane ödeme kaydında görünür. Reddedilen ödemeyi görmek için {DECLINE_CARD} numarasını deneyin.
-            </p>
-          </div>
-          <label className="mt-4 flex items-start gap-2.5 text-[13px] cursor-pointer" style={{ color: T.metin }}>
-            <input type="checkbox" className="mt-0.5 w-4 h-4" style={{ accentColor: T.mavi }} checked={accept} onChange={e => setAccept(e.target.checked)} />
-            <span>İptal koşullarını okudum: {selection.plan === 'esnek' ? `${fmtDate(freeCancelUntil({ checkIn: search.checkIn } as Booking), { day: 'numeric', month: 'long' })} gününe kadar ücretsiz iptal, sonrasında ilk gece ücreti tutulur.` : 'bu rezervasyon iade edilemez.'}</span>
-          </label>
-          {err.accept && <p role="alert" className="text-[12px] mt-1.5 ml-6" style={{ color: T.hata }}>{err.accept}</p>}
+          )}
+          <p className="mt-3 text-[12px] flex gap-2" style={{ color: T.ikincil }}>
+            <Lock size={13} className="shrink-0 mt-0.5" />
+            Demo: kart bilgisi hiçbir yere gönderilmez ve saklanmaz; ödeme kaydında yalnızca son 4 hane görünür.
+          </p>
+          <p className="mt-4 text-[13px] leading-relaxed px-3.5 py-2.5 rounded-lg" style={{ background: T.panel, color: T.metin }}>
+            Ödeme yaparak iptal koşullarını kabul edersiniz: {selection.plan === 'esnek' ? `${fmtDate(freeCancelUntil({ checkIn: search.checkIn } as Booking), { day: 'numeric', month: 'long' })} gününe kadar ücretsiz iptal, sonrasında ilk gece ücreti tutulur.` : 'bu rezervasyon iade edilemez.'}
+          </p>
           {err.form && <p role="alert" className="mt-4 text-[13px] px-4 py-3 rounded-lg" style={{ background: T.hataSoft, color: T.hata }}>{err.form}</p>}
           {phase === 'red' && (
             <p role="alert" className="mt-4 text-[13px] px-4 py-3 rounded-lg" style={{ background: T.hataSoft, color: T.hata }}>
