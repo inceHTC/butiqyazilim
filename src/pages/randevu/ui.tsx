@@ -79,7 +79,7 @@ export function TestCardTile() {
 }
 
 /** IBAN ile kapora talimatı: alıcı, IBAN ve açıklamaya yazılacak randevu kodu, kopyalama butonlarıyla. */
-export function IbanCard({ amount, code }: { amount: number; code?: string }) {
+export function IbanCard({ amount, code, deadline }: { amount: number; code?: string; deadline?: number }) {
   const [copied, setCopied] = useState<string | null>(null);
   const copy = async (label: string, value: string) => {
     try { await navigator.clipboard.writeText(value.replace(/\s/g, label === 'IBAN' ? '' : ' ')); setCopied(label); setTimeout(() => setCopied(null), 1800); } catch { /* panoya erişim yoksa yok say */ }
@@ -92,7 +92,10 @@ export function IbanCard({ amount, code }: { amount: number; code?: string }) {
   );
   return (
     <div className="rounded-2xl px-4 pt-3.5 pb-1" style={{ border: `2px solid ${T.bordo}`, background: T.pudraSoft }}>
-      <p className="text-[14px] font-semibold pb-2.5" style={{ color: T.metin }}>{money(amount)} kaporayı {IBAN_DEADLINE_HOURS} saat içinde aşağıdaki hesaba gönderin</p>
+      <p className="text-[14px] font-semibold pb-2.5" style={{ color: T.metin }}>
+        {money(amount)} kaporayı {deadline ? `${new Date(deadline).toLocaleString('tr-TR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })} saatine kadar` : `${IBAN_DEADLINE_HOURS} saat içinde`} aşağıdaki hesaba gönderin
+        {deadline && <span className="block text-[12px] font-normal mt-0.5" style={{ color: T.ikincil }}>Bu saate kadar ulaşmazsa randevu talebi otomatik iptal edilir.</span>}
+      </p>
       <Row label="Alıcı" value={SALON_BANK.name} />
       <Row label="Banka" value={SALON_BANK.bank} />
       <Row label="IBAN" value={SALON_BANK.iban} copyable />

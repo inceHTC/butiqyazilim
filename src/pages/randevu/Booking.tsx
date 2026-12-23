@@ -4,7 +4,7 @@ import {
   CATEGORIES, TEST_CARD, DECLINE_CARD, FREE_CANCEL_HOURS, STATUS_LABEL, PREPAY_RATE,
   addDays, fmtDate, fmtTime, fromKey, money, uid, newCode, svcOf, staffOf, clientOf, durationOf, priceOf, prepayOf, eligibleStaff,
   slotsFor, assignStaff, firstAvailable, freeSlots, minStartFor, shiftOf, luhn, upsertClient, addAppointment, rescheduleAppointment,
-  cancelAppointment, cancelTerms, icsFor, startsAt, prepayMethodOf, awaitingTransfer, IBAN_DEADLINE_HOURS,
+  cancelAppointment, cancelTerms, icsFor, startsAt, prepayMethodOf, awaitingTransfer, transferDeadline, IBAN_DEADLINE_HOURS,
   type Appointment, type State,
 } from './data';
 import { T, Btn, Badge, Field, inputCls, inputStyle, TestCardTile, IbanCard, MessagePreview, Avatar, focusRing, statusTone } from './ui';
@@ -333,7 +333,7 @@ function Done({ state, a, onManage, onOpenPanel, onNew }: { state: State; a: App
         <h2 className="mt-3 text-[24px] font-bold leading-tight" style={{ color: T.metin }}>{c.first}, {fmtDate(a.date, { day: 'numeric', month: 'long', weekday: 'long' })} saat {fmtTime(a.start)}’de {st.name} sizi bekliyor.</h2>
         {waitingIban ? (
           <div className="mt-5 space-y-2">
-            <IbanCard amount={a.deposit} code={a.code} />
+            <IbanCard amount={a.deposit} code={a.code} deadline={transferDeadline(a)} />
             <p className="text-[13px]" style={{ color: T.ikincil }}>Bu bilgiler SMS ile de gönderildi. Kapora ulaştığında randevunuz onaylanır ve SMS alırsınız (demo: salon panelinde “Kapora geldi” ile onaylayabilirsiniz).</p>
           </div>
         ) : a.status === 'bekliyor' && <p className="mt-2 text-[14px]" style={{ color: T.ikincil }}>Salon randevunuzu onayladığında SMS ile bilgilendirileceksiniz (demo: salon panelinden onaylayabilirsiniz).</p>}
@@ -400,7 +400,7 @@ function Manage({ state, setState, today, initial }: { state: State; setState: S
               <Badge tone={statusTone(a.status)}>{STATUS_LABEL[a.status]}</Badge>
             </div>
             {msg && <p role="status" className="mx-5 mt-4 text-[13px] px-3 py-2 rounded-xl" style={{ background: T.basariSoft, color: T.basari }}>{msg}</p>}
-            {awaitingTransfer(state, a) && <div className="mx-5 mt-4"><IbanCard amount={a.deposit} code={a.code} /></div>}
+            {awaitingTransfer(state, a) && <div className="mx-5 mt-4"><IbanCard amount={a.deposit} code={a.code} deadline={transferDeadline(a)} /></div>}
             {editable ? (
               <div className="px-5 py-4 space-y-4">
                 <p className="text-[14px]" style={{ color: T.metin }}>
@@ -429,7 +429,7 @@ function Manage({ state, setState, today, initial }: { state: State; setState: S
                   </div>
                 )}
               </div>
-            ) : <p className="px-5 py-4 text-[14px]" style={{ color: T.ikincil }}>{a.status === 'iptal' ? 'Bu randevu iptal edildi.' : 'Bu randevu online değiştirilemez; salonu arayın.'}</p>}
+            ) : <p className="px-5 py-4 text-[14px]" style={{ color: T.ikincil }}>{a.status === 'iptal' ? (a.cancelReason ?? 'Bu randevu iptal edildi.') : 'Bu randevu online değiştirilemez; salonu arayın.'}</p>}
           </div>
           {lastMsg && <div><p className="text-[13px] font-semibold mb-2" style={{ color: T.ikincil }}>Bu randevuyla ilgili son mesaj</p><MessagePreview msg={lastMsg} state={state} /></div>}
         </div>

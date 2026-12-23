@@ -30,6 +30,8 @@ export interface Appointment {
   status: Status; channel: Channel; deposit: number; createdAt: number; note?: string; sale?: Sale;
   /** Ön ödemenin nasıl alınacağı: online kartla anında ya da IBAN'a havaleyle (salon onaylar). */
   depositMethod?: PrepayMethod;
+  /** İptalin nedeni (ör. kapora süresinde ulaşmadı); müşteri ve salon ekranlarında gösterilir. */
+  cancelReason?: string;
 }
 export interface Block { id: string; staffId: string; date: string; start: number; end: number; reason: string }
 export interface Payment { id: string; ref: string; code: string; kind: 'onodeme' | 'iade' | 'tahsilat'; method: 'Online kart' | 'Kart' | 'Nakit' | 'Havale'; amount: number; last4?: string; at: number; note?: string }
@@ -228,6 +230,33 @@ export function addAppointment(s: State, a: Appointment, card?: { last4: string 
     messages: a.channel === 'Salonda' ? s.messages : [...s.messages, ...msgs],
   };
 }
+/** IBAN kaporasının son gönderim anı (talep anı + 24 saat). */
+export const transferDeadline = (a: Appointment) => a.createdAt + IBAN_DEADLINE_HOURS * 3_600_000;
+export function timeLeftLabel(ms: number) {
+  if (ms <= 0) return 'süre doldu';
+  const h = Math.floor(ms / 3_600_000), m = Math.floor((ms % 3_600_000) / 60_000);
+  return h ? `${h} sa ${m} dk kaldı` : `${m} dk kaldı`;
+}
+export const EXPIRED_REASON = 'Kapora 24 saat içinde ulaşmadığı için otomatik iptal edildi.';
+
+/**
+ * Süresi dolan IBAN kaporalı talepleri otomatik iptal eder: saat yeniden boşalır, müşteriye SMS gider.
+ * Değişiklik yoksa aynı nesneyi döndürür (gereksiz kayıt ve yeniden çizimi önler).
+ */
+export function expireTransfers(s: State, now: number): State {
+  const expired = s.appointments.filter(a => awaitingTransfer(s, a) && transferDeadline(a) <= now);
+  if (!expired.length) return s;
+  const ids = new Set(expired.map(a => a.id));
+  return {
+    ...s,
+    appointments: s.appointments.map(a => (ids.has(a.id) ? { ...a, status: 'iptal', cancelReason: EXPIRED_REASON } : a)),
+    messages: [...s.messages, ...expired.map(a => ({
+      id: uid(), channel: 'SMS' as const, to: clientOf(s, a.clientId).phone, kind: 'iptal' as const, code: a.code, at: now,
+      subject: `${SALON.name}: ${fmtDate(a.date, { day: 'numeric', month: 'long' })} ${fmtTime(a.start)} randevu talebiniz, kapora ${IBAN_DEADLINE_HOURS} saat içinde ulaşmadığı için iptal edildi. Yeniden randevu almak için sitemizi ziyaret edebilirsiniz.`,
+    }))],
+  };
+}
+
 /** Salon IBAN'a gelen kaporayı görünce: havale kaydı açılır, randevu onaylanır, müşteriye SMS gider. */
 export function confirmTransfer(s: State, a: Appointment): State {
   const c = clientOf(s, a.clientId);

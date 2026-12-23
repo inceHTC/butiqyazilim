@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, Info, RotateCcw } from 'lucide-react';
 import { useSEO } from '../hooks/useSEO';
-import { SALON, seed, loadState, saveState, clearState, todayKey, type State } from './randevu/data';
+import { SALON, seed, loadState, saveState, clearState, todayKey, expireTransfers, type State } from './randevu/data';
 import { T, focusRing } from './randevu/ui';
 import Booking from './randevu/Booking';
 import Salon from './randevu/Salon';
@@ -19,6 +19,13 @@ export default function DemoRandevu() {
   const [state, setState] = useState<State>(() => loadState() ?? seed(today));
   const [tab, setTab] = useState<'musteri' | 'salon'>('musteri');
   useEffect(() => { saveState(state); }, [state]);
+  // Süresi dolan IBAN kaporalı talepleri açılışta ve sayfa açık kaldıkça yarım dakikada bir iptal et.
+  useEffect(() => {
+    const run = () => setState(s => expireTransfers(s, Date.now()));
+    run();
+    const t = setInterval(run, 30_000);
+    return () => clearInterval(t);
+  }, []);
   const reset = () => { clearState(); setState(seed(today)); };
 
   return (

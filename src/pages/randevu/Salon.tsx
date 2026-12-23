@@ -4,7 +4,7 @@ import {
   STATUS_LABEL, DAY_START, DAY_END, BREAK_LEN, BUFFER, PRODUCTS, CLIENT_TAGS, CATEGORIES, STEP,
   addDays, fmtDate, fmtTime, fmtDateTime, fromKey, money, uid, newCode, newRef, svcOf, staffOf, clientOf, clientName, durationOf, priceOf,
   eligibleStaff, freeSlots, shiftOf, blocking, clientStats, upsertClient, addAppointment, rescheduleAppointment, cancelAppointment, depositHeld, startsAt,
-  awaitingTransfer, confirmTransfer, prepayMethodOf, IBAN_DEADLINE_HOURS,
+  awaitingTransfer, confirmTransfer, prepayMethodOf, transferDeadline, timeLeftLabel, expireTransfers, IBAN_DEADLINE_HOURS,
   type Appointment, type State, type Staff,
 } from './data';
 import { SlotPicker } from './Booking';
@@ -180,7 +180,7 @@ function Calendar({ state, setState, today, date, setDate, sel, setSel }: { stat
                       <li key={a.id} className="flex items-center gap-2 px-4 py-2.5" style={{ borderTop: i ? `1px solid ${T.kenarSoft}` : 'none' }}>
                         <button type="button" onClick={() => { setDate(a.date); setSel(a.id); }} className={`flex-1 min-w-0 text-left ${focusRing}`} style={{ outlineColor: T.bordo }}>
                           <span className="block text-[14px] font-semibold truncate" style={{ color: T.metin }}>{clientName(state, a)}</span>
-                          <span className="block text-[12px]" style={{ color: T.ikincil }}>{fmtDate(a.date, { day: 'numeric', month: 'short' })} {fmtTime(a.start)}, {staffOf(state, a.staffId).name}{awaitingTransfer(state, a) ? `, ${money(a.deposit)} kapora bekleniyor` : ''}</span>
+                          <span className="block text-[12px]" style={{ color: T.ikincil }}>{fmtDate(a.date, { day: 'numeric', month: 'short' })} {fmtTime(a.start)}, {staffOf(state, a.staffId).name}{awaitingTransfer(state, a) ? `, ${money(a.deposit)} kapora bekleniyor (${timeLeftLabel(transferDeadline(a) - Date.now())})` : ''}</span>
                         </button>
                         {awaitingTransfer(state, a)
                           ? <Btn size="sm" variant="primary" title={`${money(a.deposit)} IBAN kaporası`} onClick={() => setState(s => confirmTransfer(s, a))}>Kapora geldi</Btn>
@@ -245,7 +245,7 @@ function Detail({ state, setState, a, today, onClose }: { state: State; setState
       </div>
       <div className="px-4 py-3 flex flex-wrap gap-1.5">
         <Badge tone={statusTone(a.status)}>{STATUS_LABEL[a.status]}</Badge>
-        {awaitingTransfer(state, a) && <Badge tone="warning">{money(a.deposit)} kapora bekleniyor, IBAN</Badge>}
+        {awaitingTransfer(state, a) && <Badge tone="warning">{money(a.deposit)} kapora bekleniyor, {timeLeftLabel(transferDeadline(a) - Date.now())}</Badge>}
         {c.tags.map(t => <Badge key={t} tone={t === 'VIP' ? 'accent' : t === 'Alerji' || t === 'Hassas cilt' ? 'danger' : 'neutral'}>{t}</Badge>)}
         <Badge>{stats.visits ? `${stats.visits} ziyaret` : 'Yeni müşteri'}</Badge>
         {stats.noShows > 0 && <Badge tone="danger">{stats.noShows} kez gelmedi</Badge>}
@@ -255,6 +255,7 @@ function Detail({ state, setState, a, today, onClose }: { state: State; setState
         <ul className="pt-1">{a.serviceIds.map(id => { const sv = svcOf(state, id); return <li key={id} className="flex justify-between" style={{ color: T.metin }}><span>{sv.name} <span style={{ color: T.soluk }}>{sv.duration} dk</span></span><span className="tabular-nums">{money(sv.price)}</span></li>; })}</ul>
         {held > 0 && <p style={{ color: T.bordo }}>Ön ödeme alındı: {money(held)}</p>}
       </div>
+      {a.status === 'iptal' && a.cancelReason && <p className="mx-4 mt-3 text-[13px] px-3 py-2 rounded-xl" style={{ background: T.hataSoft, color: T.hata }}>{a.cancelReason}</p>}
       {(a.note || c.note) && <p className="mx-4 mt-3 text-[13px] px-3 py-2 rounded-xl" style={{ background: T.uyariSoft, color: T.metin }}>{[a.note && `Müşteri notu: ${a.note}`, c.note && `Kart notu: ${c.note}`].filter(Boolean).join(' ')}</p>}
       {msg && <p role="status" className="mx-4 mt-3 text-[13px] px-3 py-2 rounded-xl" style={{ background: T.basariSoft, color: T.basari }}>{msg}</p>}
 
@@ -263,6 +264,8 @@ function Detail({ state, setState, a, today, onClose }: { state: State; setState
           {a.status === 'bekliyor' && awaitingTransfer(state, a) && <>
             <Btn variant="primary" onClick={() => { setState(s => confirmTransfer(s, a)); setMsg(`${money(a.deposit)} kapora havale olarak kaydedildi, randevu onaylandı; müşteriye SMS gitti.`); }}>Kapora geldi, onayla</Btn>
             <Btn variant="danger" onClick={() => { setState(s => cancelAppointment(s, a, 'salon')); onClose(); }}>Reddet</Btn>
+            <Btn variant="ghost" size="sm" title="Demo: 24 saatlik süreyi beklemeden otomatik iptali gösterir"
+              onClick={() => { setState(s => expireTransfers({ ...s, appointments: s.appointments.map(x => (x.id === a.id ? { ...x, createdAt: Date.now() - IBAN_DEADLINE_HOURS * 3_600_000 - 1000 } : x)) }, Date.now())); setMsg('Kapora süresi doldu: randevu otomatik iptal edildi, saat yeniden boşaldı ve müşteriye SMS gitti.'); }}>Süreyi şimdi doldur (demo)</Btn>
           </>}
           {a.status === 'bekliyor' && !awaitingTransfer(state, a) && <>
             <Btn variant="primary" onClick={() => { setState(s => confirmApp(s, a)); setMsg('Randevu onaylandı, müşteriye SMS gitti.'); }}>Onayla</Btn>
