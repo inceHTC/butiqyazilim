@@ -6,7 +6,7 @@ import { useSEO } from '../hooks/useSEO';
 const sections = [
   {
     title: 'Veri sorumlusu',
-    text: '6698 sayılı Kişisel Verilerin Korunması Kanunu (KVKK) kapsamında veri sorumlusu Butiq Yazılım’dır. Kişisel verilerinizle ilgili taleplerinizi iletisim@butiqyazilim.com.tr adresine iletebilirsiniz.',
+    text: '6698 sayılı Kişisel Verilerin Korunması Kanunu (KVKK) kapsamında veri sorumlusu Butiq Yazılım’dır. Kişisel verilerinizle ilgili taleplerinizi butiqyazilim@gmail.com adresine iletebilirsiniz.',
   },
   {
     title: 'İşlenen kişisel veriler ve amaçlar',
@@ -22,7 +22,7 @@ const sections = [
   },
   {
     title: 'KVKK kapsamındaki haklarınız',
-    text: 'KVKK’nın 11. maddesi uyarınca kişisel verilerinizin işlenip işlenmediğini öğrenme; işlenmişse bilgi talep etme; amacını ve amaca uygun kullanılıp kullanılmadığını öğrenme; aktarıldığı üçüncü kişileri bilme; eksik veya yanlış işlenmişse düzeltilmesini isteme; kanundaki şartlarla silinmesini veya yok edilmesini isteme; bu işlemlerin aktarılan üçüncü kişilere bildirilmesini isteme; otomatik analiz sonucu aleyhinize bir sonuç çıkmasına itiraz etme ve kanuna aykırı işleme nedeniyle zararın giderilmesini talep etme haklarına sahipsiniz. Başvurularınızı kimliğinizi doğrulamaya elverişli bilgiyle iletisim@butiqyazilim.com.tr adresine iletebilirsiniz. Başvurular, mevzuattaki usul ve süreler içinde sonuçlandırılır.',
+    text: 'KVKK’nın 11. maddesi uyarınca kişisel verilerinizin işlenip işlenmediğini öğrenme; işlenmişse bilgi talep etme; amacını ve amaca uygun kullanılıp kullanılmadığını öğrenme; aktarıldığı üçüncü kişileri bilme; eksik veya yanlış işlenmişse düzeltilmesini isteme; kanundaki şartlarla silinmesini veya yok edilmesini isteme; bu işlemlerin aktarılan üçüncü kişilere bildirilmesini isteme; otomatik analiz sonucu aleyhinize bir sonuç çıkmasına itiraz etme ve kanuna aykırı işleme nedeniyle zararın giderilmesini talep etme haklarına sahipsiniz. Başvurularınızı kimliğinizi doğrulamaya elverişli bilgiyle butiqyazilim@gmail.com adresine iletebilirsiniz. Başvurular, mevzuattaki usul ve süreler içinde sonuçlandırılır.',
   },
 ];
 
