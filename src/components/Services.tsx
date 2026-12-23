@@ -41,24 +41,20 @@ export default function Services() {
                   letterSpacing: '-0.04em',
                 }}
               >
-                Hangi konularda<br />destek olabiliriz?
+                Web sitesinden uygulamaya,<br />logodan özel yazılıma.
               </motion.h2>
             </div>
           </div>
-          <motion.p
+          <motion.div
             initial={{ opacity: 0, y: 12 }}
             animate={inView ? { opacity: 1, y: 0 } : {}}
             transition={{ duration: 0.6, delay: 0.25 }}
-            className="text-[18px] sm:text-[14px] leading-relaxed max-w-xs"
+            className="text-[18px] sm:text-[14px] leading-relaxed max-w-xs space-y-2"
             style={{ color: 'var(--color-light-secondary)' }}
           >
-            İyi fikirler,
-            <br />
-            güçlü dijital deneyimler.
-            <br />
-            <br />
-            Tasarım ve teknolojiyi bir araya getirerek markalar için etkileyici dijital çözümler geliştiriyoruz.
-          </motion.p>
+            <p>Hazır kalıplara sığmayan, doğrudan işinize odaklanan özgün çözümler geliştiriyoruz.</p>
+            <p>Güçlü bir altyapı ve modern tasarımla dijitaldeki farkınızı ortaya koyuyoruz.</p>
+          </motion.div>
         </div>
 
         {/* Service rows */}
