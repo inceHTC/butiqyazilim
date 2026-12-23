@@ -3,10 +3,27 @@ import { useSEO } from '../hooks/useSEO';
 import { motion } from 'motion/react';
 import { db } from '../lib/firestore';
 import { collection, query, getDocs, orderBy } from 'firebase/firestore/lite';
-import { PROJECTS as STATIC_PROJECTS } from '../constants';
+import { PROJECTS as STATIC_PROJECTS, VIDEO_PROJECTS } from '../constants';
 import { Link } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
 import SiteCard from '../components/SiteCard';
+
+const PROJECT_GROUPS = [
+  { id: 'web',         title: 'Web Tasarım' },
+  { id: 'mobil',       title: 'Mobil Uygulamalar' },
+  { id: 'rezervasyon', title: 'Rezervasyon ve Randevu Sistemleri' },
+  { id: 'diger',       title: 'Diğer Projeler' },
+] as const;
+
+const SERVICE_GROUP: Record<string, string> = {
+  'e-commerce': 'web',
+  corporate:    'web',
+  personal:     'web',
+  'mobile-dev': 'mobil',
+};
+
+const groupOf = (p: { group?: string; serviceId?: string }) =>
+  p.group ?? SERVICE_GROUP[p.serviceId ?? ''] ?? 'diger';
 
 export default function ProjectsPage() {
   useSEO({
@@ -37,7 +54,15 @@ export default function ProjectsPage() {
     fetchProjects();
   }, []);
 
-  const allProjects = [...dynamicProjects, ...STATIC_PROJECTS];
+  const videoTitles = new Set(VIDEO_PROJECTS.map(p => p.title.trim().toLowerCase()));
+  const allProjects = [
+    ...VIDEO_PROJECTS,
+    ...dynamicProjects.filter(p => !videoTitles.has(String(p.title ?? '').trim().toLowerCase())),
+    ...STATIC_PROJECTS,
+  ];
+  const groups = PROJECT_GROUPS
+    .map(g => ({ ...g, items: allProjects.filter(p => groupOf(p) === g.id) }))
+    .filter(g => g.items.length > 0);
 
   return (
     <div className="min-h-screen bg-background">
@@ -94,18 +119,44 @@ export default function ProjectsPage() {
                 Projeler şu anda yüklenemedi. Lütfen daha sonra tekrar deneyin.
               </p>
             </div>
-          ) : allProjects.length > 0 ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-14">
-              {allProjects.map((project, i) => (
-                <motion.div
-                  key={project.id || i}
-                  initial={{ opacity: 0, y: 28 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, margin: '-60px' }}
-                  transition={{ delay: (i % 3) * 0.06, duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-                >
-                  <SiteCard project={project} tone="light" />
-                </motion.div>
+          ) : groups.length > 0 ? (
+            <div className="space-y-24">
+              {groups.map(group => (
+                <section key={group.id} id={group.id} aria-labelledby={`${group.id}-baslik`} className="scroll-mt-28">
+                  <div
+                    className="flex items-baseline justify-between gap-4 pb-5 mb-10 border-b"
+                    style={{ borderColor: 'var(--color-light-border)' }}
+                  >
+                    <h2
+                      id={`${group.id}-baslik`}
+                      className="font-bold leading-tight"
+                      style={{
+                        fontFamily:    'var(--font-display)',
+                        color:         'var(--color-light-text)',
+                        fontSize:      'clamp(1.5rem, 2.6vw, 2.25rem)',
+                        letterSpacing: '-0.03em',
+                      }}
+                    >
+                      {group.title}
+                    </h2>
+                    <span className="font-mono text-[12px] shrink-0" style={{ color: 'var(--color-light-secondary)' }}>
+                      {group.items.length} proje
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-x-8 gap-y-14">
+                    {group.items.map((project, i) => (
+                      <motion.div
+                        key={project.id || project.title || i}
+                        initial={{ opacity: 0, y: 28 }}
+                        whileInView={{ opacity: 1, y: 0 }}
+                        viewport={{ once: true, margin: '-60px' }}
+                        transition={{ delay: (i % 3) * 0.06, duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+                      >
+                        <SiteCard project={project} tone="light" />
+                      </motion.div>
+                    ))}
+                  </div>
+                </section>
               ))}
             </div>
           ) : (

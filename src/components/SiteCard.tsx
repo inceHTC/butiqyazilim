@@ -10,6 +10,10 @@ export interface SiteCardProject {
   serviceId: string;
   image?: string;
   url?: string;
+  /** Mobil projelerde telefon çerçevesinde oynayan ekran kaydı; image poster olarak kullanılır. */
+  video?: string;
+  statusBarBg?: string;
+  statusBarFg?: string;
 }
 
 interface SiteCardProps {
@@ -90,7 +94,19 @@ export default function SiteCard({ project, tone = 'dark', footer }: SiteCardPro
         <div className="absolute inset-0 flex items-center justify-center">
           {phoneW > 0 && (
             <div className="transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:-translate-y-1.5">
-              <PhoneFrame src={project.image || ''} alt={project.title} width={phoneW} />
+              {project.video ? (
+                <PhoneFrame
+                  video
+                  src={project.video}
+                  poster={project.image}
+                  alt={`${project.title} ekran kaydı`}
+                  width={phoneW}
+                  statusBarBg={project.statusBarBg}
+                  statusBarFg={project.statusBarFg}
+                />
+              ) : (
+                <PhoneFrame src={project.image || ''} alt={project.title} width={phoneW} />
+              )}
             </div>
           )}
         </div>

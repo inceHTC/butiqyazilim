@@ -104,6 +104,7 @@ export const PROJECTS = [
     title: 'Online Randevu ve Salon Yönetim Sistemi (Demo)',
     description: 'Kuaför ve güzellik salonları için online randevu ve salon yönetimi: çoklu hizmet, uzman çalışma saatleri, ön ödeme, SMS onayı, saat değiştirme, takvim, müşteri kartı ve kasa. Tarayıcıda canlı deneyebilirsiniz.',
     serviceId: 'ozel-yazilim',
+    group: 'rezervasyon',
     image: '/demo-randevu.webp',
     tags: [] as string[],
     url: 'https://butiqyazilim.com.tr/demo/randevu',
@@ -112,6 +113,7 @@ export const PROJECTS = [
     title: 'Otel Rezervasyon ve Yönetim Sistemi (Demo)',
     description: 'Butik oteller için rezervasyon motoru ve yönetim paneli: müsaitlik araması, fiyat planları, online ön ödeme, onay e-postası, iptal politikası, check-in, check-out ve folyo. Tarayıcıda canlı deneyebilirsiniz.',
     serviceId: 'ozel-yazilim',
+    group: 'rezervasyon',
     image: '/demo-otel.webp',
     tags: [] as string[],
     url: 'https://butiqyazilim.com.tr/demo/otel',
@@ -120,6 +122,7 @@ export const PROJECTS = [
     title: 'Restoran Rezervasyon ve Yönetim Sistemi (Demo)',
     description: 'Restoranlar için rezervasyon ve servis yönetimi: krokiden masa seçimi, kapora, bekleme listesi, SMS ve e-posta, zaman çizelgesi, misafir profilleri ve hesap kapatma. Tarayıcıda canlı deneyebilirsiniz.',
     serviceId: 'ozel-yazilim',
+    group: 'rezervasyon',
     image: '/demo-restoran.webp',
     tags: [] as string[],
     url: 'https://butiqyazilim.com.tr/demo/restoran',
@@ -188,5 +191,20 @@ export const PRICING_PLANS = [
     href: '/hizmet/mobile-dev',
     featured: true,
     features: ['Android ve iOS desteği', 'Ana sayfa', 'Ürün listeleme', 'Ürün detay sayfası', 'Kategori sayfaları', 'Sepet', 'Temel API entegrasyonu', 'Mevcut veya sıfırdan e-ticaret uygulaması'],
+  },
+];
+
+/** Sadece Projeler sayfasında gösterilen, ekran kaydıyla sunulan projeler. */
+export const VIDEO_PROJECTS = [
+  {
+    title: 'Tuny Baby Mobil Uygulama',
+    description: 'Bebek giyim mağazası için uçtan uca e-ticaret uygulaması: ürün keşfi, renk ve beden seçimi, sepet, ödeme ve sipariş takibi.',
+    serviceId: 'mobile-dev',
+    image: '/videos/tunybaby-demo-poster.jpg',
+    video: '/videos/tunybaby-demo.mp4',
+    statusBarBg: '#F7F2EA',
+    statusBarFg: '#2B2118',
+    tags: [] as string[],
+    url: '',
   },
 ];
