@@ -82,9 +82,14 @@ export const PROCESS = [
 ];
 
 export const PROJECTS = [
-  // E-Commerce
-  
-
+  {
+    title: 'Online Randevu Sistemi (Demo)',
+    description: 'Kuaför ve güzellik salonları için randevu sistemi: hizmet ve uzman seçimi, uygun saat hesaplama, işletme paneli, onay ve saat kapatma. Tarayıcıda canlı deneyebilirsiniz.',
+    serviceId: 'ozel-yazilim',
+    image: '/demo-randevu.webp',
+    tags: [] as string[],
+    url: 'https://butiqyazilim.com.tr/demo/randevu',
+  },
 ];
 
 

@@ -23,6 +23,7 @@ const ROUTES = [
   '/hizmet/personal',
   '/hizmet/mobile-dev',
   '/hizmet/ozel-yazilim',
+  '/demo/randevu',
   '/gizlilik',
   '/kullanim-kosullari',
 ];
