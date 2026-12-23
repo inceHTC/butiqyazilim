@@ -1,5 +1,5 @@
-import type { ButtonHTMLAttributes, ReactNode } from 'react';
-import { HOTEL, money, fmtDate, diffDays, typeOf, bookingQuote, PLANS, freeCancelUntil, type Booking, type Email, type HotelState, paidFor } from './data';
+import { useState, type ButtonHTMLAttributes, type ReactNode } from 'react';
+import { HOTEL, HOTEL_BANK, OPTION_HOURS, optionDeadline, money, fmtDate, diffDays, typeOf, bookingQuote, PLANS, freeCancelUntil, type Booking, type Email, type HotelState, paidFor } from './data';
 
 /* Mavi Koy Otel tasarım tokenları. Ürün arayüzü: tek sans aile, sabit ölçek, vurgu yalnızca eylem ve seçim için. */
 export const T = {
@@ -124,6 +124,7 @@ export function EmailPreview({ email, state }: { email: Email; state: HotelState
         <p className="text-[17px] font-bold" style={{ color: T.mavi }}>{HOTEL.name}</p>
         <p className="mt-4">Merhaba {b.guest.first},</p>
         {email.kind === 'onay' && <p className="mt-2">Rezervasyonunuz onaylandı. {fmtDate(b.checkIn, { day: 'numeric', month: 'long' })} günü sizi ağırlamayı dört gözle bekliyoruz.</p>}
+        {email.kind === 'odeme-talimati' && <p className="mt-2">Rezervasyon talebiniz alındı ve odanız {OPTION_HOURS} saat sizin için tutuluyor. Ön ödemeyi aşağıdaki hesaba gönderdiğinizde rezervasyonunuz onaylanır.</p>}
         {email.kind === 'hatirlatma' && <p className="mt-2">Girişinize az kaldı. Odanız {HOTEL.checkInTime}’ten itibaren hazır olacak; havalimanından transfer isterseniz bu e-postayı yanıtlamanız yeterli.</p>}
         {email.kind === 'iptal' && <p className="mt-2">Rezervasyonunuz iptal edildi. {refund > 0 ? `${money(refund)} tutarındaki iade, kartınıza 3–7 iş günü içinde yansır.` : 'Fiyat planı gereği iade yapılmamıştır.'}</p>}
         {email.kind === 'cikis' && <p className="mt-2">Bizi tercih ettiğiniz için teşekkür ederiz. Konaklamanızın özetini ve ödeme dökümünü aşağıda bulabilirsiniz.</p>}
@@ -134,8 +135,12 @@ export function EmailPreview({ email, state }: { email: Email; state: HotelState
           <Row k="Misafir" v={`${b.adults} yetişkin${b.children ? `, ${b.children} çocuk` : ''}`} />
           <Row k="Fiyat planı" v={PLANS[b.plan].name} />
           <Row k="Toplam" v={money(q.total)} />
-          <Row k={email.kind === 'iptal' ? 'İade edilen' : 'Ödenen'} v={money(email.kind === 'iptal' ? refund : paid)} />
+          {email.kind === 'odeme-talimati'
+            ? <Row k="Gönderilecek ön ödeme" v={money(q.dueNow)} />
+            : <Row k={email.kind === 'iptal' ? 'İade edilen' : 'Ödenen'} v={money(email.kind === 'iptal' ? refund : paid)} />}
         </tbody></table>
+        {email.kind === 'odeme-talimati' && <div className="mt-5"><IbanCard amount={q.dueNow} code={b.code} deadline={optionDeadline(b)} /></div>}
+        {email.kind === 'iptal' && b.cancelReason && <p className="mt-4 text-[13px]" style={{ color: T.ikincil }}>{b.cancelReason}</p>}
         {email.kind === 'onay' && (
           <p className="mt-5 text-[13px] px-3.5 py-3 rounded-lg" style={{ background: T.maviSoft, color: T.maviKoyu }}>
             {b.plan === 'esnek'
@@ -149,4 +154,31 @@ export function EmailPreview({ email, state }: { email: Email; state: HotelState
   );
 }
 
-export const statusTone = (s: Booking['status']): Tone => (s === 'konakliyor' ? 'success' : s === 'onayli' ? 'info' : s === 'iptal' || s === 'gelmedi' ? 'danger' : 'neutral');
+export const statusTone = (s: Booking['status']): Tone => (s === 'konakliyor' ? 'success' : s === 'opsiyon' ? 'warning' : s === 'onayli' ? 'info' : s === 'iptal' || s === 'gelmedi' ? 'danger' : 'neutral');
+
+/** IBAN ile ön ödeme talimatı: alıcı, IBAN ve açıklama (rezervasyon kodu), kopyalama butonlarıyla. */
+export function IbanCard({ amount, code, deadline }: { amount: number; code?: string; deadline?: number }) {
+  const [copied, setCopied] = useState<string | null>(null);
+  const copy = async (label: string, value: string) => {
+    try { await navigator.clipboard.writeText(label === 'IBAN' ? value.replace(/\s/g, '') : value); setCopied(label); setTimeout(() => setCopied(null), 1800); } catch { /* panoya erişim yoksa yok say */ }
+  };
+  const Row = ({ label, value, copyable }: { label: string; value: string; copyable?: boolean }) => (
+    <div className="flex items-center justify-between gap-3 py-2.5" style={{ borderTop: `1px solid ${T.kum}` }}>
+      <div className="min-w-0"><p className="text-[12px]" style={{ color: T.ikincil }}>{label}</p><p className="text-[14px] font-semibold tabular-nums break-all" style={{ color: T.metin }}>{value}</p></div>
+      {copyable && <button type="button" onClick={() => copy(label, value)} aria-label={`${label} kopyala`} className={`h-8 px-3 rounded-lg text-[12px] font-semibold shrink-0 ${focusRing}`} style={{ border: `1px solid ${T.kum}`, background: '#fff', color: T.mavi, outlineColor: T.mavi }}>{copied === label ? 'Kopyalandı' : 'Kopyala'}</button>}
+    </div>
+  );
+  const when = deadline ? new Date(deadline).toLocaleString('tr-TR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }) : null;
+  return (
+    <div className="rounded-xl px-4 pt-3.5 pb-1" style={{ border: `2px solid ${T.mavi}`, background: T.maviSoft }}>
+      <p className="text-[14px] font-semibold pb-2.5" style={{ color: T.metin }}>
+        {money(amount)} ön ödemeyi {when ? `${when} saatine kadar` : `${OPTION_HOURS} saat içinde`} aşağıdaki hesaba gönderin
+        <span className="block text-[12px] font-normal mt-0.5" style={{ color: T.ikincil }}>Odanız bu süre boyunca sizin için tutulur; ödeme ulaşmazsa opsiyon otomatik iptal edilir.</span>
+      </p>
+      <Row label="Alıcı" value={HOTEL_BANK.name} />
+      <Row label="Banka" value={HOTEL_BANK.bank} />
+      <Row label="IBAN" value={HOTEL_BANK.iban} copyable />
+      <Row label="Açıklama" value={code ?? 'Rezervasyon kodunuz (onay ekranında verilir)'} copyable={!!code} />
+    </div>
+  );
+}

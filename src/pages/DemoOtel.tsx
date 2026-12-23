@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, Info, RotateCcw } from 'lucide-react';
 import { useSEO } from '../hooks/useSEO';
-import { HOTEL, seed, loadState, saveState, clearState, todayKey, type HotelState } from './otel/data';
+import { HOTEL, seed, loadState, saveState, clearState, todayKey, expireOptions, type HotelState } from './otel/data';
 import { T, focusRing } from './otel/ui';
 import Engine from './otel/Engine';
 import Pms from './otel/Pms';
@@ -19,6 +19,13 @@ export default function DemoOtel() {
   const [state, setState] = useState<HotelState>(() => loadState() ?? seed(today));
   const [tab, setTab] = useState<'motor' | 'pms'>('motor');
   useEffect(() => { saveState(state); }, [state]);
+  // Süresi dolan havale opsiyonlarını açılışta ve sayfa açık kaldıkça yarım dakikada bir iptal et.
+  useEffect(() => {
+    const run = () => setState(s => expireOptions(s, Date.now()));
+    run();
+    const t = setInterval(run, 30_000);
+    return () => clearInterval(t);
+  }, []);
 
   const reset = () => { clearState(); setState(seed(today)); };
 

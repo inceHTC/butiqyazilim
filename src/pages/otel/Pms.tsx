@@ -4,6 +4,7 @@ import {
   ROOM_TYPES, HK_LABEL, STATUS_LABEL, PLANS, STAY_TAX, EXTRAS,
   addDays, diffDays, fmtDate, fmtDateTime, fromKey, money, typeOf, uid, newRef,
   availableCount, roomFree, bookingQuote, paidFor, balanceOf, folioTotal, paymentState, cancelBooking, cancellationTerms, freeCancelUntil,
+  confirmTransfer, expireOptions, optionDeadline, timeLeftLabel, payMethodOf, OPTION_HOURS,
   type Booking, type HotelState, type Housekeeping, type Payment,
 } from './data';
 import { T, Btn, Badge, Field, inputCls, inputStyle, EmailPreview, focusRing, statusTone, type Tone } from './ui';
@@ -56,7 +57,7 @@ export default function Pms({ state, setState, today }: { state: HotelState; set
           : <Reservations state={state} today={today} onOpen={setOpenId} />)}
         {view === 'plan' && <RoomPlan state={state} today={today} onOpen={open} />}
         {view === 'kat' && <HousekeepingView state={state} setState={setState} today={today} onOpen={open} />}
-        {view === 'odeme' && <Ledger state={state} onOpen={open} />}
+        {view === 'odeme' && <Ledger state={state} setState={setState} onOpen={open} />}
         {view === 'eposta' && <Outbox state={state} />}
       </div>
     </div>
@@ -162,7 +163,7 @@ function Reservations({ state, today, onOpen }: { state: HotelState; today: stri
   const [filter, setFilter] = useState<(typeof FILTERS)[number][0]>('tumu');
   const [q, setQ] = useState('');
   const rows = useMemo(() => state.bookings
-    .filter(b => filter === 'tumu' || (filter === 'gelecek' ? b.status === 'onayli' : filter === 'iptal' ? (b.status === 'iptal' || b.status === 'gelmedi') : b.status === filter))
+    .filter(b => filter === 'tumu' || (filter === 'gelecek' ? (b.status === 'onayli' || b.status === 'opsiyon') : filter === 'iptal' ? (b.status === 'iptal' || b.status === 'gelmedi') : b.status === filter))
     .filter(b => !q || `${guestName(b)} ${b.code} ${b.roomNo ?? ''}`.toLocaleLowerCase('tr-TR').includes(q.toLocaleLowerCase('tr-TR')))
     .sort((a, b) => a.checkIn.localeCompare(b.checkIn)), [state, filter, q]);
 
@@ -303,6 +304,23 @@ function Detail({ state, setState, today, id, onBack }: { state: HotelState; set
             {b.note && <p className="mt-3 text-[13px] px-3 py-2 rounded-lg" style={{ background: T.gunesSoft, color: T.metin }}>Misafir notu: {b.note}</p>}
           </section>
 
+          {b.status === 'opsiyon' && (
+            <section className="rounded-xl p-4" style={{ border: `1px solid ${T.gunes}`, background: T.gunesSoft }}>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h3 className="text-[15px] font-bold" style={{ color: T.metin }}>Havale bekleniyor</h3>
+                <Badge tone="warning">{timeLeftLabel(optionDeadline(b) - Date.now())}</Badge>
+              </div>
+              <p className="text-[13px] mt-1" style={{ color: T.metin }}>
+                Misafir {money(q.dueNow)} ön ödemeyi IBAN’a gönderecek; açıklamaya {b.code} yazması istendi. Oda {fmtDateTime(optionDeadline(b))} saatine kadar ayrıldı, ödeme gelmezse talep kendiliğinden iptal edilir.
+              </p>
+              <div className="mt-3 flex flex-wrap gap-2">
+                <Btn variant="success" onClick={() => { setState(s => confirmTransfer(s, b)); flash('success', `${money(q.dueNow)} havale kaydedildi, rezervasyon onaylandı ve misafire onay e-postası gitti.`); }}>Ödeme hesaba geçti, onayla</Btn>
+                <Btn onClick={() => { setState(s => expireOptions({ ...s, bookings: s.bookings.map(x => (x.id === b.id ? { ...x, createdAt: Date.now() - OPTION_HOURS * 3_600_000 - 1000 } : x)) }, Date.now())); flash('info', `${OPTION_HOURS} saatlik süre doldu; talep iptal edildi ve oda yeniden satışa açıldı.`); }}>Süreyi şimdi doldur (demo)</Btn>
+              </div>
+            </section>
+          )}
+          {b.status === 'iptal' && b.cancelReason && <p className="text-[13px] px-4 py-3 rounded-xl" style={{ background: T.panel, color: T.ikincil }}>{b.cancelReason}</p>}
+
           {(b.status === 'onayli' || b.status === 'konakliyor') && (
             <section className="rounded-xl p-4 space-y-4" style={{ border: `1px solid ${T.kum}` }}>
               <h3 className="text-[15px] font-bold" style={{ color: T.metin }}>Oda ve giriş</h3>
@@ -333,14 +351,14 @@ function Detail({ state, setState, today, id, onBack }: { state: HotelState; set
             </section>
           )}
 
-          {b.status === 'onayli' && (
+          {(b.status === 'onayli' || b.status === 'opsiyon') && (
             <section className="rounded-xl p-4" style={{ border: `1px solid ${T.kum}` }}>
               <h3 className="text-[15px] font-bold" style={{ color: T.metin }}>İptal ve gelmeyen</h3>
-              <p className="text-[13px] mt-1" style={{ color: T.ikincil }}>{terms.reason}. Şimdi iptal edilirse iade {money(terms.refund)}{terms.penalty ? `, tutulan ${money(terms.penalty)}` : ''}.</p>
+              <p className="text-[13px] mt-1" style={{ color: T.ikincil }}>{terms.reason}.{b.status === 'opsiyon' ? ' Oda hemen yeniden satışa açılır.' : ` Şimdi iptal edilirse iade ${money(terms.refund)}${terms.penalty ? `, tutulan ${money(terms.penalty)}` : ''}.`}</p>
               {!confirmCancel ? (
                 <div className="mt-3 flex flex-wrap gap-2">
                   <Btn variant="danger" onClick={() => setConfirmCancel(true)}>Rezervasyonu iptal et</Btn>
-                  {b.checkIn <= today && <Btn onClick={() => { update({ status: 'gelmedi', roomNo: undefined }); flash('info', 'Misafir gelmedi olarak işaretlendi; ödeme iade edilmedi.'); }}>Gelmedi olarak işaretle</Btn>}
+                  {b.status === 'onayli' && b.checkIn <= today && <Btn onClick={() => { update({ status: 'gelmedi', roomNo: undefined }); flash('info', 'Misafir gelmedi olarak işaretlendi; ödeme iade edilmedi.'); }}>Gelmedi olarak işaretle</Btn>}
                 </div>
               ) : (
                 <div className="mt-3 p-3 rounded-lg flex flex-wrap items-center gap-2" style={{ background: T.hataSoft }}>
@@ -428,12 +446,12 @@ function RoomPlan({ state, today, onOpen }: { state: HotelState; today: string; 
   const [start, setStart] = useState(() => addDays(today, -2));
   const days = Array.from({ length: DAYS }, (_, i) => addDays(start, i));
   const end = addDays(start, DAYS);
-  const live = state.bookings.filter(b => b.status === 'onayli' || b.status === 'konakliyor' || b.status === 'ayrildi');
+  const live = state.bookings.filter(b => b.status === 'opsiyon' || b.status === 'onayli' || b.status === 'konakliyor' || b.status === 'ayrildi');
   const unassigned = live.filter(b => !b.roomNo && b.checkIn < end && b.checkOut > start);
   const bar = (b: Booking) => {
     const from = Math.max(diffDays(start, b.checkIn) + 0.5, 0);
     const to = Math.min(diffDays(start, b.checkOut) + 0.5, DAYS);
-    const st: React.CSSProperties = b.status === 'konakliyor' ? { background: T.basari, color: '#fff' } : b.status === 'ayrildi' ? { background: T.kumSoft, color: T.ikincil } : { background: T.mavi, color: '#fff' };
+    const st: React.CSSProperties = b.status === 'konakliyor' ? { background: T.basari, color: '#fff' } : b.status === 'ayrildi' ? { background: T.kumSoft, color: T.ikincil } : b.status === 'opsiyon' ? { background: T.gunesSoft, color: T.uyari, border: `1.5px dashed ${T.gunes}` } : { background: T.mavi, color: '#fff' };
     return (
       <button key={b.id} type="button" onClick={() => onOpen(b.id)} aria-label={`${guestName(b)}, ${STATUS_LABEL[b.status]}`}
         className={`absolute top-2 h-8 px-2.5 rounded-md text-[12px] font-semibold text-left truncate ${focusRing}`}
@@ -541,13 +559,28 @@ function HousekeepingView({ state, setState, today, onOpen }: { state: HotelStat
 
 /* ── ödemeler ── */
 
-function Ledger({ state, onOpen }: { state: HotelState; onOpen: (id: string) => void }) {
+function Ledger({ state, setState, onOpen }: { state: HotelState; setState: SetState; onOpen: (id: string) => void }) {
+  const method = payMethodOf(state);
   const rows = [...state.payments].sort((a, b) => b.at - a.at);
   const tahsilat = rows.filter(p => p.kind === 'tahsilat').reduce((s, p) => s + p.amount, 0);
   const iade = rows.filter(p => p.kind === 'iade').reduce((s, p) => s + p.amount, 0);
   return (
     <div>
       <H1>Ödemeler</H1>
+      <fieldset className="mb-5 rounded-xl p-4" style={{ border: `1px solid ${T.kum}` }}>
+        <legend className="px-1 text-[14px] font-bold" style={{ color: T.metin }}>Web sitesinde ön ödeme yöntemi</legend>
+        <div className="mt-1 grid sm:grid-cols-2 gap-2">
+          {([
+            ['online', 'Online kart', 'Misafir sanal POS ile kartla öder, rezervasyon anında onaylanır.'],
+            ['iban', 'IBAN ile havale', `Rezervasyon opsiyonlu oluşur; ödeme ${OPTION_HOURS} saat içinde gelince siz onaylarsınız, gelmezse kendiliğinden iptal edilir.`],
+          ] as const).map(([id, label, hint]) => (
+            <label key={id} className="flex gap-3 p-3 rounded-lg cursor-pointer" style={{ border: `1.5px solid ${method === id ? T.mavi : T.kum}`, background: method === id ? T.maviSoft : '#fff' }}>
+              <input type="radio" name="payMethod" value={id} checked={method === id} onChange={() => setState(s => ({ ...s, payMethod: id }))} className="mt-1 accent-[#0E6BA8]" />
+              <span><span className="block text-[14px] font-semibold" style={{ color: T.metin }}>{label}</span><span className="block text-[12px] mt-0.5" style={{ color: T.ikincil }}>{hint}</span></span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
       <div className="grid grid-cols-3 gap-px rounded-xl overflow-hidden mb-4" style={{ background: T.kum, border: `1px solid ${T.kum}` }}>
         {[['Tahsilat', tahsilat, T.metin], ['İade', iade, T.hata], ['Net', tahsilat - iade, T.mavi]].map(([k, v, c]) => (
           <div key={k as string} className="bg-white px-4 py-3"><p className="text-[12px]" style={{ color: T.ikincil }}>{k}</p><p className="text-[20px] font-bold tabular-nums" style={{ color: c as string }}>{money(v as number)}</p></div>

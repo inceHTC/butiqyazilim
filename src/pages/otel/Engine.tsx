@@ -3,10 +3,10 @@ import { BedDouble, Check, ChevronLeft, ChevronRight, CreditCard, Lock, Maximize
 import {
   ROOM_TYPES, EXTRAS, PLANS, HOTEL, FREE_CANCEL_DAYS, STAY_TAX, TEST_CARD, DECLINE_CARD,
   addDays, diffDays, fmtDate, fromKey, toKey, money, quote, availableCount, lowestNight, typeOf, uid, newCode,
-  luhn, createBooking, cancelBooking, cancellationTerms, freeCancelUntil, paidFor, bookingQuote, STATUS_LABEL,
+  luhn, createBooking, OPTION_HOURS, payMethodOf, optionDeadline, cancelBooking, cancellationTerms, freeCancelUntil, paidFor, bookingQuote, STATUS_LABEL,
   type Booking, type HotelState, type PlanId,
 } from './data';
-import { T, Btn, Badge, Field, inputCls, inputStyle, RoomArt, EmailPreview, focusRing, statusTone } from './ui';
+import { T, Btn, Badge, Field, inputCls, inputStyle, RoomArt, EmailPreview, focusRing, statusTone, IbanCard } from './ui';
 
 type SetState = (fn: (s: HotelState) => HotelState) => void;
 
@@ -264,6 +264,8 @@ function Checkout({ state, setState, search, selection, onBack, onDone }: {
   const [phase, setPhase] = useState<'form' | 'isleniyor' | 'red'>('form');
   const q = quote(t.id, selection.plan, search.checkIn, search.checkOut, guests, extras);
   const nights = diffDays(search.checkIn, search.checkOut);
+  // Otel panelinde "IBAN ile havale" seçiliyse ön ödeme kartla değil havaleyle alınır; rezervasyon opsiyonlu oluşur.
+  const viaIban = payMethodOf(state) === 'iban';
 
   const fmtCard = (v: string) => v.replace(/\D/g, '').slice(0, 16).replace(/(.{4})/g, '$1 ').trim();
   const fmtExp = (v: string) => { const d = v.replace(/\D/g, '').slice(0, 4); return d.length > 2 ? `${d.slice(0, 2)}/${d.slice(2)}` : d; };
@@ -275,24 +277,34 @@ function Checkout({ state, setState, search, selection, onBack, onDone }: {
     if (g.last.trim().length < 2) x.last = 'Soyadınızı yazın.';
     if (!/^\S+@\S+\.\S+$/.test(g.email)) x.email = 'Geçerli bir e-posta adresi yazın; onay e-postası buraya gelir.';
     if (!/^0?5\d{9}$/.test(g.phone.replace(/\D/g, ''))) x.phone = 'Cep telefonunuzu 05 ile başlayarak yazın.';
-    if (card.holder.trim().length < 3) x.holder = 'Kart üzerindeki adı yazın.';
-    if (!luhn(card.number)) x.number = 'Kart numarası geçersiz. Kontrol edip tekrar yazın.';
-    const [mm, yy] = card.exp.split('/').map(Number);
-    if (!mm || mm > 12 || !yy || 2000 + yy < new Date().getFullYear()) x.exp = 'Son kullanma tarihini AA/YY olarak yazın.';
-    if (!/^\d{3,4}$/.test(card.cvc)) x.cvc = '3 haneli güvenlik kodu.';
+    if (!viaIban) {
+      if (card.holder.trim().length < 3) x.holder = 'Kart üzerindeki adı yazın.';
+      if (!luhn(card.number)) x.number = 'Kart numarası geçersiz. Kontrol edip tekrar yazın.';
+      const [mm, yy] = card.exp.split('/').map(Number);
+      if (!mm || mm > 12 || !yy || 2000 + yy < new Date().getFullYear()) x.exp = 'Son kullanma tarihini AA/YY olarak yazın.';
+      if (!/^\d{3,4}$/.test(card.cvc)) x.cvc = '3 haneli güvenlik kodu.';
+    }
     setErr(x);
     if (Object.keys(x).length) return;
     if (availableCount(state, t.id, search.checkIn, search.checkOut) === 0) { setErr({ form: 'Bu oda tipinin son odası az önce satıldı. Lütfen başka bir oda seçin.' }); return; }
 
+    const base = {
+      id: uid(), code: newCode(), typeId: t.id, plan: selection.plan, checkIn: search.checkIn, checkOut: search.checkOut,
+      adults: search.adults, children: search.children,
+      guest: { first: g.first.trim(), last: g.last.trim(), email: g.email.trim(), phone: g.phone.trim() },
+      note: g.note.trim() || undefined, extras, channel: 'Web sitesi' as const, createdAt: Date.now(), charges: [],
+    };
+    if (viaIban) {
+      const booking: Booking = { ...base, status: 'opsiyon', payMethod: 'iban' };
+      setState(s => createBooking(s, booking, null));
+      onDone(booking.code);
+      return;
+    }
+
     setPhase('isleniyor');
     setTimeout(() => {
       if (card.number.replace(/\D/g, '') === DECLINE_CARD.replace(/\D/g, '')) { setPhase('red'); return; }
-      const booking: Booking = {
-        id: uid(), code: newCode(), typeId: t.id, plan: selection.plan, checkIn: search.checkIn, checkOut: search.checkOut,
-        adults: search.adults, children: search.children,
-        guest: { first: g.first.trim(), last: g.last.trim(), email: g.email.trim(), phone: g.phone.trim() },
-        note: g.note.trim() || undefined, extras, status: 'onayli', channel: 'Web sitesi', createdAt: Date.now(), charges: [],
-      };
+      const booking: Booking = { ...base, status: 'onayli', payMethod: 'online' };
       setState(s => createBooking(s, booking, { kind: 'tahsilat', method: 'Online kart', amount: q.dueNow, last4: card.number.replace(/\D/g, '').slice(-4) }));
       onDone(booking.code);
     }, 1400);
@@ -345,9 +357,17 @@ function Checkout({ state, setState, search, selection, onBack, onDone }: {
         <section aria-labelledby="h-odeme">
           <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
             <h2 id="h-odeme" className="text-[18px] font-bold" style={{ color: T.metin }}>Ödeme</h2>
-            <Badge tone="warning">Test modu, gerçek ödeme alınmaz</Badge>
+            <Badge tone="warning">{viaIban ? 'Demo IBAN, gerçek hesap değildir' : 'Test modu, gerçek ödeme alınmaz'}</Badge>
           </div>
-          {!otherCard ? (
+          {viaIban ? (
+            <div className="space-y-3">
+              <p className="text-[14px] leading-relaxed" style={{ color: T.metin }}>
+                Ön ödemeyi banka havalesi veya EFT ile yaparsınız. Talebinizi gönderdiğinizde oda sizin için <strong>{OPTION_HOURS} saat</strong> ayrılır; ödeme hesaba geçince otel rezervasyonu onaylar ve onay e-postası gelir.
+              </p>
+              <IbanCard amount={q.dueNow} />
+              <p className="text-[12px]" style={{ color: T.ikincil }}>Süre içinde ödeme gelmezse talep kendiliğinden iptal edilir ve oda yeniden satışa açılır.</p>
+            </div>
+          ) : !otherCard ? (
             <div className="space-y-3">
               <div role="radio" aria-checked="true" aria-label="Test kartı seçili: Visa, sonu 4242" className="flex items-center gap-4 p-4 rounded-xl" style={{ border: `2px solid ${T.mavi}`, background: T.maviSoft }}>
                 <span className="w-12 h-8 rounded-md flex items-center justify-center text-[11px] font-extrabold italic shrink-0" style={{ background: '#1A1F71', color: '#fff' }}>VISA</span>
@@ -377,12 +397,14 @@ function Checkout({ state, setState, search, selection, onBack, onDone }: {
               <p className="text-[12px]" style={{ color: T.ikincil }}>Reddedilen ödemeyi görmek için {DECLINE_CARD} numarasını deneyin.</p>
             </div>
           )}
-          <p className="mt-3 text-[12px] flex gap-2" style={{ color: T.ikincil }}>
-            <Lock size={13} className="shrink-0 mt-0.5" />
-            Demo: kart bilgisi hiçbir yere gönderilmez ve saklanmaz; ödeme kaydında yalnızca son 4 hane görünür.
-          </p>
+          {!viaIban && (
+            <p className="mt-3 text-[12px] flex gap-2" style={{ color: T.ikincil }}>
+              <Lock size={13} className="shrink-0 mt-0.5" />
+              Demo: kart bilgisi hiçbir yere gönderilmez ve saklanmaz; ödeme kaydında yalnızca son 4 hane görünür.
+            </p>
+          )}
           <p className="mt-4 text-[13px] leading-relaxed px-3.5 py-2.5 rounded-lg" style={{ background: T.panel, color: T.metin }}>
-            Ödeme yaparak iptal koşullarını kabul edersiniz: {selection.plan === 'esnek' ? `${fmtDate(freeCancelUntil({ checkIn: search.checkIn } as Booking), { day: 'numeric', month: 'long' })} gününe kadar ücretsiz iptal, sonrasında ilk gece ücreti tutulur.` : 'bu rezervasyon iade edilemez.'}
+            {viaIban ? 'Talebi göndererek' : 'Ödeme yaparak'} iptal koşullarını kabul edersiniz: {selection.plan === 'esnek' ? `${fmtDate(freeCancelUntil({ checkIn: search.checkIn } as Booking), { day: 'numeric', month: 'long' })} gününe kadar ücretsiz iptal, sonrasında ilk gece ücreti tutulur.` : 'bu rezervasyon iade edilemez.'}
           </p>
           {err.form && <p role="alert" className="mt-4 text-[13px] px-4 py-3 rounded-lg" style={{ background: T.hataSoft, color: T.hata }}>{err.form}</p>}
           {phase === 'red' && (
@@ -391,7 +413,7 @@ function Checkout({ state, setState, search, selection, onBack, onDone }: {
             </p>
           )}
           <Btn type="submit" variant="primary" size="lg" className="mt-5 w-full sm:w-auto" disabled={busy}>
-            {busy ? <><span className="w-4 h-4 rounded-full border-2 border-white/40 border-t-white animate-spin" aria-hidden="true" /> Bankanızla doğrulanıyor</> : <><ShieldCheck size={17} /> {money(q.dueNow)} öde ve rezervasyonu tamamla</>}
+            {busy ? <><span className="w-4 h-4 rounded-full border-2 border-white/40 border-t-white animate-spin" aria-hidden="true" /> Bankanızla doğrulanıyor</> : viaIban ? <><Check size={17} /> Rezervasyon talebini gönder</> : <><ShieldCheck size={17} /> {money(q.dueNow)} öde ve rezervasyonu tamamla</>}
           </Btn>
         </section>
       </div>
@@ -436,20 +458,34 @@ function Summary({ typeName, scene, search, plan, q }: { typeName: string; scene
 /* ── onay ── */
 
 function Confirmation({ state, booking, onManage, onOpenPms, onNew }: { state: HotelState; booking: Booking; onManage: () => void; onOpenPms: () => void; onNew: () => void }) {
-  const email = [...state.emails].reverse().find(e => e.bookingCode === booking.code && e.kind === 'onay');
-  const payment = [...state.payments].reverse().find(p => p.bookingCode === booking.code);
+  // Panelde onaylanır ya da süresi dolarsa ekran güncel durumu gösterir.
+  const b = state.bookings.find(x => x.id === booking.id) ?? booking;
+  const pending = b.status === 'opsiyon';
+  const email = [...state.emails].reverse().find(e => e.bookingCode === b.code && (e.kind === 'onay' || e.kind === 'odeme-talimati' || e.kind === 'iptal'));
+  const payment = [...state.payments].reverse().find(p => p.bookingCode === b.code && p.kind === 'tahsilat');
   return (
     <div className="px-4 sm:px-8 py-8 grid lg:grid-cols-[1fr_1.1fr] gap-8">
       <div>
-        <p className="inline-flex items-center gap-2 text-[14px] font-semibold" style={{ color: T.basari }}><span className="w-6 h-6 rounded-full flex items-center justify-center" style={{ background: T.basari }}><Check size={14} color="#fff" strokeWidth={3} /></span> Rezervasyonunuz onaylandı</p>
-        <h2 className="mt-3 text-[26px] font-bold leading-tight" style={{ color: T.metin }}>Teşekkürler {booking.guest.first}, {fmtDate(booking.checkIn, { day: 'numeric', month: 'long' })} günü görüşmek üzere.</h2>
+        {pending ? (
+          <p className="inline-flex items-center gap-2 text-[14px] font-semibold" style={{ color: T.uyari }}><span className="w-6 h-6 rounded-full flex items-center justify-center text-[13px] font-bold" style={{ background: T.gunes, color: T.metin }}>!</span> Rezervasyonunuz ödeme bekliyor</p>
+        ) : b.status === 'iptal' ? (
+          <p className="inline-flex items-center gap-2 text-[14px] font-semibold" style={{ color: T.hata }}>Rezervasyon talebi iptal edildi</p>
+        ) : (
+          <p className="inline-flex items-center gap-2 text-[14px] font-semibold" style={{ color: T.basari }}><span className="w-6 h-6 rounded-full flex items-center justify-center" style={{ background: T.basari }}><Check size={14} color="#fff" strokeWidth={3} /></span> Rezervasyonunuz onaylandı</p>
+        )}
+        <h2 className="mt-3 text-[26px] font-bold leading-tight" style={{ color: T.metin }}>
+          {pending ? `Odanız ${OPTION_HOURS} saat boyunca sizin için ayrıldı, ${b.guest.first}.`
+            : b.status === 'iptal' ? (b.cancelReason ?? 'Bu rezervasyon iptal edildi.')
+            : `Teşekkürler ${b.guest.first}, ${fmtDate(b.checkIn, { day: 'numeric', month: 'long' })} günü görüşmek üzere.`}
+        </h2>
+        {pending && <div className="mt-5"><IbanCard amount={bookingQuote(b).dueNow} code={b.code} deadline={optionDeadline(b)} /></div>}
         <dl className="mt-6 grid grid-cols-2 gap-px rounded-xl overflow-hidden text-[14px]" style={{ background: T.kum, border: `1px solid ${T.kum}` }}>
           {[
             ['Rezervasyon kodu', booking.code],
             ['Oda', typeOf(booking.typeId).name],
             ['Giriş', `${fmtDate(booking.checkIn, { day: 'numeric', month: 'long', weekday: 'short' })}, ${HOTEL.checkInTime}`],
             ['Çıkış', `${fmtDate(booking.checkOut, { day: 'numeric', month: 'long', weekday: 'short' })}, ${HOTEL.checkOutTime}`],
-            ['Ödenen', payment ? `${money(payment.amount)}, kart sonu ${payment.last4}` : '—'],
+            ['Ödenen', payment ? `${money(payment.amount)}, ${payment.last4 ? `kart sonu ${payment.last4}` : payment.method.toLocaleLowerCase('tr-TR')}` : pending ? 'Havale bekleniyor' : '—'],
             ['Ödeme kaydı', payment?.ref ?? '—'],
           ].map(([k, v]) => (
             <div key={k} className="px-4 py-3 bg-white"><dt className="text-[12px]" style={{ color: T.ikincil }}>{k}</dt><dd className="font-semibold mt-0.5 tabular-nums" style={{ color: T.metin }}>{v}</dd></div>
@@ -489,7 +525,7 @@ function Manage({ state, setState, today, initialCode, initialLast }: { state: H
   };
 
   const terms = b ? cancellationTerms(state, b, today) : null;
-  const canCancel = b && b.status === 'onayli';
+  const canCancel = b && (b.status === 'onayli' || b.status === 'opsiyon');
   const lastEmail = b ? [...state.emails].reverse().find(e => e.bookingCode === b.code) : null;
 
   return (
@@ -527,6 +563,13 @@ function Manage({ state, setState, today, initialCode, initialLast }: { state: H
                 <div><dt className="text-[12px]" style={{ color: T.ikincil }}>Ödenen / toplam</dt><dd className="font-semibold tabular-nums" style={{ color: T.metin }}>{money(paidFor(state, b.code))} / {money(bookingQuote(b).total)}</dd></div>
               )}
             </dl>
+            {b.status === 'opsiyon' && (
+              <div className="px-5 py-4" style={{ borderTop: `1px solid ${T.kum}` }}>
+                <p className="text-[14px] font-semibold mb-3" style={{ color: T.metin }}>Ön ödemeyi bu hesaba gönderin</p>
+                <IbanCard amount={bookingQuote(b).dueNow} code={b.code} deadline={optionDeadline(b)} />
+              </div>
+            )}
+            {b.status === 'iptal' && b.cancelReason && <p className="px-5 py-4 text-[13px]" style={{ borderTop: `1px solid ${T.kum}`, color: T.ikincil }}>{b.cancelReason}</p>}
             {canCancel && (
               <div className="px-5 py-4" style={{ borderTop: `1px solid ${T.kum}` }}>
                 <p className="text-[14px] font-semibold" style={{ color: T.metin }}>Şimdi iptal ederseniz</p>

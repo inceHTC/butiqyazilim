@@ -13,7 +13,9 @@ export const HOTEL = {
 };
 
 export type PlanId = 'esnek' | 'iadesiz';
-export type BookingStatus = 'onayli' | 'konakliyor' | 'ayrildi' | 'iptal' | 'gelmedi';
+/** opsiyon: IBAN ile ön ödemesi beklenen rezervasyon; oda 24 saat tutulur. */
+export type BookingStatus = 'opsiyon' | 'onayli' | 'konakliyor' | 'ayrildi' | 'iptal' | 'gelmedi';
+export type PayMethod = 'online' | 'iban';
 export type Housekeeping = 'temiz' | 'kirli' | 'kontrol' | 'ariza';
 export type Channel = 'Web sitesi' | 'Telefon' | 'Booking.com';
 
@@ -31,14 +33,18 @@ export interface Booking {
   roomNo?: string; status: BookingStatus; channel: Channel; createdAt: number; cancelledAt?: number;
   /** Erken çıkışta odanın boşaldığı gün; folyo değişmez, envanter bu günden itibaren serbest kalır. */
   departedAt?: string;
+  /** Ön ödemenin alınma yolu. */
+  payMethod?: PayMethod;
+  /** İptal nedeni (ör. opsiyon süresi doldu); misafir ve panel ekranlarında gösterilir. */
+  cancelReason?: string;
   charges: Charge[];
 }
 export interface Payment {
   id: string; ref: string; bookingCode: string; kind: 'tahsilat' | 'iade';
   method: 'Online kart' | 'Resepsiyon kart' | 'Nakit' | 'Havale'; amount: number; last4?: string; at: number; note?: string;
 }
-export interface Email { id: string; to: string; subject: string; kind: 'onay' | 'iptal' | 'cikis' | 'hatirlatma'; bookingCode: string; at: number }
-export interface HotelState { bookings: Booking[]; payments: Payment[]; emails: Email[]; rooms: Room[] }
+export interface Email { id: string; to: string; subject: string; kind: 'onay' | 'iptal' | 'cikis' | 'hatirlatma' | 'odeme-talimati'; bookingCode: string; at: number }
+export interface HotelState { bookings: Booking[]; payments: Payment[]; emails: Email[]; rooms: Room[]; /** Online ön ödeme yöntemi; yoksa kart. */ payMethod?: PayMethod }
 
 export const ROOM_TYPES: RoomType[] = [
   { id: 'standart', name: 'Standart Bahçe Odası', short: 'Standart', capacity: 2, size: 22, bed: 'Çift kişilik yatak', view: 'Bahçe manzarası', base: 3200, amenities: ['Klima', 'Duş', 'Kahvaltı dahil'], scene: 'bahce' },
@@ -75,6 +81,7 @@ export const FREE_CANCEL_DAYS = 3;
 export const STAY_TAX = 0.02; // Konaklama vergisi
 
 export const STATUS_LABEL: Record<BookingStatus, string> = {
+  opsiyon: 'Ödeme bekleniyor',
   onayli: 'Onaylı', konakliyor: 'Konaklıyor', ayrildi: 'Ayrıldı', iptal: 'İptal', gelmedi: 'Gelmedi',
 };
 export const HK_LABEL: Record<Housekeeping, string> = { temiz: 'Temiz', kirli: 'Kirli', kontrol: 'Kontrol bekliyor', ariza: 'Arızalı' };
@@ -128,7 +135,7 @@ export function quote(typeId: string, plan: PlanId, checkIn: string, checkOut: s
 
 /* ── müsaitlik ── */
 
-const blocksInventory = (b: Booking) => b.status === 'onayli' || b.status === 'konakliyor' || b.status === 'ayrildi';
+const blocksInventory = (b: Booking) => b.status === 'opsiyon' || b.status === 'onayli' || b.status === 'konakliyor' || b.status === 'ayrildi';
 /** Odanın fiilen dolu olduğu son günün ertesi (erken çıkışı hesaba katar). */
 export const occupiedUntil = (b: Booking) => (b.departedAt && b.departedAt < b.checkOut ? b.departedAt : b.checkOut);
 
@@ -185,6 +192,7 @@ export const freeCancelUntil = (b: Booking) => addDays(b.checkIn, -FREE_CANCEL_D
 /** Bugün iptal edilirse: iade tutarı ve tutulacak ceza. */
 export function cancellationTerms(state: HotelState, b: Booking, today: string) {
   const paid = paidFor(state, b.code);
+  if (b.status === 'opsiyon') return { free: true, refund: 0, penalty: 0, reason: 'Ön ödeme henüz yapılmadığı için iptal ücretsizdir' };
   if (b.plan === 'iadesiz') return { free: false, refund: 0, penalty: paid, reason: 'İade edilemez fiyat planı' };
   const free = today <= freeCancelUntil(b);
   if (free) return { free: true, refund: paid, penalty: 0, reason: 'Ücretsiz iptal süresi içinde' };
@@ -286,13 +294,52 @@ export function clearState() {
 
 /* ── işlemler (saf fonksiyonlar) ── */
 
+/* ── IBAN ile ön ödeme (opsiyonlu rezervasyon) ── */
+
+/** Demo banka bilgisi; gerçek bir hesap değildir. */
+export const HOTEL_BANK = { name: 'Mavi Koy Turizm Ltd. Şti.', bank: 'Örnek Bankası (demo)', iban: 'TR00 0000 0000 0000 0000 0000 00' };
+export const OPTION_HOURS = 24;
+export const payMethodOf = (s: HotelState): PayMethod => s.payMethod ?? 'online';
+export const optionDeadline = (b: Booking) => b.createdAt + OPTION_HOURS * 3_600_000;
+export function timeLeftLabel(ms: number) {
+  if (ms <= 0) return 'süre doldu';
+  const h = Math.floor(ms / 3_600_000), m = Math.floor((ms % 3_600_000) / 60_000);
+  return h ? `${h} sa ${m} dk kaldı` : `${m} dk kaldı`;
+}
+export const OPTION_EXPIRED = 'Ön ödeme 24 saat içinde ulaşmadığı için opsiyon otomatik iptal edildi.';
+
+/** Otel IBAN'a gelen ödemeyi görünce: havale kaydı açılır, rezervasyon onaylanır, onay e-postası gider. */
+export function confirmTransfer(s: HotelState, b: Booking): HotelState {
+  const at = Date.now();
+  return {
+    ...s,
+    bookings: s.bookings.map(x => (x.id === b.id ? { ...x, status: 'onayli' } : x)),
+    payments: [...s.payments, { id: uid(), ref: newRef(), bookingCode: b.code, kind: 'tahsilat', method: 'Havale', amount: bookingQuote(b).dueNow, at, note: 'IBAN ön ödemesi' }],
+    emails: [...s.emails, { id: uid(), to: b.guest.email, subject: `Rezervasyonunuz onaylandı, ${b.code}`, kind: 'onay', bookingCode: b.code, at }],
+  };
+}
+
+/** Süresi dolan opsiyonları iptal eder; oda satışa açılır, misafire e-posta gider. Değişiklik yoksa aynı nesne döner. */
+export function expireOptions(s: HotelState, now: number): HotelState {
+  const expired = s.bookings.filter(b => b.status === 'opsiyon' && optionDeadline(b) <= now);
+  if (!expired.length) return s;
+  const ids = new Set(expired.map(b => b.id));
+  return {
+    ...s,
+    bookings: s.bookings.map(b => (ids.has(b.id) ? { ...b, status: 'iptal', cancelledAt: now, roomNo: undefined, cancelReason: OPTION_EXPIRED } : b)),
+    emails: [...s.emails, ...expired.map(b => ({ id: uid(), to: b.guest.email, subject: `Opsiyonlu rezervasyonunuz iptal edildi, ${b.code}`, kind: 'iptal' as const, bookingCode: b.code, at: now }))],
+  };
+}
+
 export function createBooking(s: HotelState, b: Booking, payment: Omit<Payment, 'id' | 'ref' | 'bookingCode' | 'at'> | null): HotelState {
   const at = Date.now();
   return {
     ...s,
     bookings: [...s.bookings, b],
     payments: payment ? [...s.payments, { ...payment, id: uid(), ref: newRef(), bookingCode: b.code, at }] : s.payments,
-    emails: [...s.emails, { id: uid(), to: b.guest.email, subject: `Rezervasyonunuz onaylandı, ${b.code}`, kind: 'onay', bookingCode: b.code, at: at + 1 }],
+    emails: [...s.emails, b.status === 'opsiyon'
+      ? { id: uid(), to: b.guest.email, subject: `Ödeme bilgileri: rezervasyonunuz ${OPTION_HOURS} saat tutuluyor, ${b.code}`, kind: 'odeme-talimati', bookingCode: b.code, at: at + 1 }
+      : { id: uid(), to: b.guest.email, subject: `Rezervasyonunuz onaylandı, ${b.code}`, kind: 'onay', bookingCode: b.code, at: at + 1 }],
   };
 }
 
