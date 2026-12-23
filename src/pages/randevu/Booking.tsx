@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { CalendarPlus, Check, ChevronLeft, Clock, CreditCard, Lock, ShieldCheck, Sparkles, Users } from 'lucide-react';
+import { CalendarPlus, Check, ChevronLeft, Clock, CreditCard, Lock, ShieldCheck, Sparkles, Users, X } from 'lucide-react';
 import {
   CATEGORIES, TEST_CARD, DECLINE_CARD, FREE_CANCEL_HOURS, STATUS_LABEL, PREPAY_RATE,
   addDays, fmtDate, fmtTime, fromKey, money, uid, newCode, svcOf, staffOf, clientOf, durationOf, priceOf, prepayOf, eligibleStaff,
@@ -85,6 +85,15 @@ export default function Booking({ state, setState, today, onOpenPanel }: { state
     setStep(2);
   };
   const reset = () => { setStep(0); setIds([]); setStaffId('any'); setTime(null); setDate(today); };
+  /** Sepetten hizmet çıkarılınca süre değişir: seçili saat geçersiz olur, uzman artık uygun değilse "fark etmez"e döner. */
+  const removeService = (id: string) => {
+    const next = ids.filter(x => x !== id);
+    setIds(next);
+    setTime(null);
+    if (!next.length) { setStep(0); setStaffId('any'); return; }
+    if (staffId !== 'any' && !eligibleStaff(state, next).some(s => s.id === staffId)) { setStaffId('any'); if (step > 1) setStep(1); return; }
+    if (step === 3) setStep(2);
+  };
 
   return (
     <div>
@@ -179,7 +188,18 @@ export default function Booking({ state, setState, today, onOpenPanel }: { state
             <p className="text-[16px] font-bold mb-4" style={{ color: T.metin }}>Randevunuz</p>
             {ids.length === 0 ? <p className="text-[13px]" style={{ color: T.soluk }}>Henüz hizmet seçmediniz.</p> : (
               <ul className="space-y-1.5 text-[14px]">
-                {ids.map(id => { const s = svcOf(state, id); return <li key={id} className="flex justify-between gap-3"><span style={{ color: T.metin }}>{s.name} <span style={{ color: T.soluk }}>{s.duration} dk</span></span><span className="tabular-nums" style={{ color: T.metin }}>{money(s.price)}</span></li>; })}
+                {ids.map(id => { const s = svcOf(state, id); return (
+                  <li key={id} className="flex items-center justify-between gap-2">
+                    <span className="min-w-0" style={{ color: T.metin }}>{s.name} <span style={{ color: T.soluk }}>{s.duration} dk</span></span>
+                    <span className="flex items-center gap-1 shrink-0">
+                      <span className="tabular-nums" style={{ color: T.metin }}>{money(s.price)}</span>
+                      <button type="button" onClick={() => removeService(id)} aria-label={`${s.name} hizmetini kaldır`} title="Kaldır"
+                        className={`w-7 h-7 rounded-full flex items-center justify-center hover:bg-[#F3ECEE] ${focusRing}`} style={{ color: T.soluk, outlineColor: T.bordo }}>
+                        <X size={14} />
+                      </button>
+                    </span>
+                  </li>
+                ); })}
               </ul>
             )}
             {ids.length > 0 && (
@@ -258,7 +278,7 @@ function Details({ state, setState, ids, staffId, date, time, today, onBack, onD
       {deposit > 0 && (
         <section className="space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2"><h2 className="text-[20px] font-bold" style={{ color: T.metin }}>Ön ödeme</h2><Badge tone="warning">Test modu, gerçek ödeme alınmaz</Badge></div>
-          <p className="text-[13px]" style={{ color: T.ikincil }}>Uzun süren işlemlerde randevunuzu güvenceye almak için tutarın %{PREPAY_RATE * 100}’si şimdi alınır ve salonda ödemenizden düşülür.</p>
+          <p className="text-[13px]" style={{ color: T.ikincil }}>Balyaj ve keratin gibi uzun işlemlerde randevunuzu güvenceye almak için yalnızca bu hizmetlerin tutarının %{PREPAY_RATE * 100}’si şimdi alınır ve salonda ödemenizden düşülür. Diğer hizmetler için ön ödeme alınmaz.</p>
           {!other ? <>
             <TestCardTile />
             <button type="button" onClick={() => { setOther(true); setCard({ holder: '', number: '', exp: '', cvc: '' }); }} className={`text-[13px] font-semibold underline underline-offset-2 ${focusRing}`} style={{ color: T.bordo, outlineColor: T.bordo }}>Başka kart kullan</button>

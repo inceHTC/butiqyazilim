@@ -96,7 +96,8 @@ export const clientOf = (s: State, id: string) => s.clients.find(x => x.id === i
 export const clientName = (s: State, a: Appointment) => { const c = clientOf(s, a.clientId); return `${c.first} ${c.last}`; };
 export const durationOf = (s: State, ids: string[]) => ids.reduce((sum, id) => sum + svcOf(s, id).duration, 0);
 export const priceOf = (s: State, ids: string[]) => ids.reduce((sum, id) => sum + svcOf(s, id).price, 0);
-export const prepayOf = (s: State, ids: string[]) => (ids.some(id => svcOf(s, id).prepay) ? Math.round(priceOf(s, ids) * PREPAY_RATE / 10) * 10 : 0);
+/** Ön ödeme yalnızca ön ödemeli hizmetlerin (ör. balyaj) tutarı üzerinden alınır; sepetteki fön, kesim gibi hizmetler dahil edilmez. */
+export const prepayOf = (s: State, ids: string[]) => Math.round(ids.filter(id => svcOf(s, id).prepay).reduce((t, id) => t + svcOf(s, id).price, 0) * PREPAY_RATE / 10) * 10;
 /** Seçilen hizmetlerin hepsini yapabilen uzmanlar. */
 export const eligibleStaff = (s: State, ids: string[]) => s.staff.filter(st => ids.every(id => svcOf(s, id).staffIds.includes(st.id)));
 
@@ -294,7 +295,7 @@ export function seed(today: string): State {
     const date = offset < 0 ? addDays(today, offset) : workDay(staffId, offset);
     const [h, m] = t.split(':').map(Number);
     const price = ids.reduce((a, id) => a + services.find(x => x.id === id)!.price, 0);
-    const deposit = ids.some(id => services.find(x => x.id === id)!.prepay) ? Math.round(price * PREPAY_RATE / 10) * 10 : 0;
+    const deposit = Math.round(ids.filter(id => services.find(x => x.id === id)!.prepay).reduce((t, id) => t + services.find(x => x.id === id)!.price, 0) * PREPAY_RATE / 10) * 10;
     const a: Appointment = {
       id: `a${i}`, code: `MR-${(52700 + i * 977).toString(36).toUpperCase().slice(-4)}`, clientId: `c${ci}`, staffId, date, start: H(h, m), serviceIds: ids,
       status, channel, deposit, createdAt: now - (30 - i) * 86_400_000, note,
