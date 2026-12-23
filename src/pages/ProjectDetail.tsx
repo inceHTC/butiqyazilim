@@ -32,6 +32,10 @@ const SERVICE_INFO: Record<string, {
   priceNote: string;
   /** Fiyat kutusunun etiketi; varsayılan "Başlangıç fiyatı". */
   priceLabel?: string;
+  /** Google'da görünen sayfa başlığı ve açıklaması (aranan ifadelere göre). */
+  seoTitle: string;
+  seoDescription: string;
+  faqs: { q: string; a: string }[];
 }> = {
   'e-commerce': {
     eyebrow: 'E-ticaret sitesi kurulumu',
@@ -43,6 +47,14 @@ const SERVICE_INFO: Record<string, {
     process: ['İhtiyaç ve ürün analizi', 'Mağaza tasarımı ve geliştirme', 'Ödeme testleri, eğitim ve yayın'],
     price: '30.000 TL',
     priceNote: 'Ürün sayısı, ödeme entegrasyonları ve özel özelliklere göre değişir.',
+    seoTitle: 'E-Ticaret Sitesi Yaptırma ve Kurulumu',
+    seoDescription: 'E-ticaret sitesi yaptırmak isteyenler için markanıza özel, mobil uyumlu online mağaza: ürün ve stok yönetimi, online ödeme, sipariş takibi. Ücretsiz teklif alın.',
+    faqs: [
+      { q: 'E-ticaret sitesi yaptırmak ne kadar sürer?', a: 'Standart bir e-ticaret projesi yaklaşık 2 hafta sürer. Ürün sayısı, ödeme ve kargo entegrasyonları ile özel özelliklere göre süre değişebilir; net takvimi kapsamı belirledikten sonra paylaşırız.' },
+      { q: 'Ürünleri ve siparişleri kendim yönetebilir miyim?', a: 'Evet. Ürün, kategori, stok ve siparişleri yönetim panelinden kendiniz eklersiniz ve takip edersiniz. Teslimde paneli nasıl kullanacağınızı da gösteriyoruz.' },
+      { q: 'Online ödeme alabilir miyim?', a: 'Evet. Sitenize Türkiye\'de yaygın kullanılan sanal POS ve ödeme altyapılarından birini entegre ediyoruz. Ödeme hesabını işletmeniz adına siz açarsınız, kurulum ve testleri biz yaparız.' },
+      { q: 'Site telefonda da düzgün çalışır mı?', a: 'Evet. Alışverişlerin büyük kısmı telefondan yapıldığı için mağazayı önce mobil için tasarlıyor, ardından tablet ve bilgisayarda test ediyoruz.' },
+    ],
   },
   corporate: {
     eyebrow: 'Kurumsal web tasarımı',
@@ -54,6 +66,14 @@ const SERVICE_INFO: Record<string, {
     process: ['İhtiyaç ve marka analizi', 'Arayüz tasarımı ve geliştirme', 'İçerik, test, eğitim ve yayın'],
     price: '25.000 TL',
     priceNote: 'Sayfa sayısı, içerik kapsamı ve entegrasyonlara göre değişir.',
+    seoTitle: 'Kurumsal Web Sitesi Yaptırma',
+    seoDescription: 'Kurumsal web sitesi yaptırmak isteyen firmalar için markanıza özel tasarım, mobil uyum, hız ve teknik SEO. Hizmetlerinizi güven veren bir siteyle anlatın.',
+    faqs: [
+      { q: 'Kurumsal web sitesi ne kadar sürede hazır olur?', a: 'Standart bir kurumsal site yaklaşık 1 hafta sürer. Sayfa sayısı ve içeriklerin hazır olma durumuna göre süre değişebilir; net takvimi işe başlamadan önce paylaşırız.' },
+      { q: 'Site içeriğini sonradan kendim güncelleyebilir miyim?', a: 'Evet. İçerik yönetim sistemi sayesinde metin, görsel ve hizmet bilgilerinizi teknik bilgi gerektirmeden güncelleyebilirsiniz.' },
+      { q: 'Metinleri ve görselleri kim hazırlıyor?', a: 'Firmanıza ait bilgileri sizden alıyoruz; metinlerin düzenlenmesi ve sayfalara yerleştirilmesinde yardımcı oluyoruz. Görseliniz yoksa uygun lisanslı görseller öneriyoruz.' },
+      { q: 'Site Google\'da çıkacak mı?', a: 'Sitenizi Google\'ın doğru okuyabileceği teknik SEO altyapısıyla kuruyoruz: hızlı açılış, doğru sayfa başlıkları, site haritası ve mobil uyum. Sıralama rekabete ve içeriğe göre zamanla oluşur.' },
+    ],
   },
   personal: {
     eyebrow: 'Kişisel web sitesi',
@@ -65,6 +85,13 @@ const SERVICE_INFO: Record<string, {
     process: ['Profil ve hedef analizi', 'Benzersiz tasarım ve içerik yapılandırması', 'Yayın, teslim ve kısa eğitim'],
     price: '10.000 TL',
     priceNote: 'Sayfa, portfolyo ve özel özelliklere göre değişir.',
+    seoTitle: 'Kişisel Web Sitesi ve Portfolyo Yaptırma',
+    seoDescription: 'Serbest çalışanlar, danışmanlar ve yaratıcı profesyoneller için kişisel web sitesi ve portfolyo: özgün tasarım, mobil uyum, kolay paylaşılabilir tek adres.',
+    faqs: [
+      { q: 'Kişisel web sitesi kimler için uygun?', a: 'Serbest çalışanlar, tasarımcılar, yazılımcılar, danışmanlar, akademisyenler ve çalışmalarını tek bir adreste göstermek isteyen herkes için uygundur.' },
+      { q: 'Portfolyoma sonradan yeni projeler ekleyebilir miyim?', a: 'Evet. Proje ve portfolyo alanlarını yeni çalışmalar ekleyebileceğiniz şekilde kuruyoruz.' },
+      { q: 'Kendi alan adımı (isimsoyisim.com) kullanabilir miyim?', a: 'Evet. Siteniz sizin alan adınız üzerinden yayınlanır; alan adının bağlanması ve yayına alma sürecini biz yürütüyoruz.' },
+    ],
   },
   'mobile-dev': {
     eyebrow: 'Mobil çözümler',
@@ -76,6 +103,13 @@ const SERVICE_INFO: Record<string, {
     process: ['İhtiyaç, platform ve mevcut sistem analizi', 'Mobil tasarım, geliştirme ve entegrasyon', 'Cihaz testleri, mağaza yayımlama ve destek'],
     price: '50.000 TL',
     priceNote: 'Platform, ekran, entegrasyon ve özel fonksiyonlara göre değişir.',
+    seoTitle: 'Mobil Uygulama Geliştirme (Android & iOS)',
+    seoDescription: 'Mevcut e-ticaret siteniz için Android ve iOS mobil uygulama ya da sıfırdan mobil e-ticaret uygulaması. Tasarım, geliştirme, test ve mağaza yayımlama.',
+    faqs: [
+      { q: 'Mevcut e-ticaret sitem için uygulama yapılabilir mi?', a: 'Evet. Uygulama, mevcut sitenizin ürün, stok ve sipariş verileriyle çalışacak şekilde entegre edilebilir. Önce mevcut altyapınızı inceleyip uygunluğunu birlikte değerlendiriyoruz.' },
+      { q: 'Uygulama hem Android hem iOS\'ta çalışır mı?', a: 'Evet. Uygulamayı iki platform için de geliştiriyor, gerçek cihazlarda test ediyoruz.' },
+      { q: 'App Store ve Google Play\'e yükleme işini kim yapıyor?', a: 'Mağaza yayımlama sürecini biz yürütüyoruz. Geliştirici hesaplarının işletmeniz adına açılması gerekir; bu adımda size yol gösteriyoruz.' },
+    ],
   },
   'ozel-yazilim': {
     eyebrow: 'Özel yazılım geliştirme',
@@ -88,6 +122,14 @@ const SERVICE_INFO: Record<string, {
     price: 'Projeye özel',
     priceLabel: 'Fiyatlandırma',
     priceNote: 'İhtiyaçlarınızı dinledikten sonra kapsamı ve süreyi netleştirip size özel teklif hazırlıyoruz.',
+    seoTitle: 'Özel Yazılım ve Randevu Sistemi Geliştirme',
+    seoDescription: 'İşletmenize özel web tabanlı yazılım: online randevu ve rezervasyon sistemi, yönetim paneli, müşteri ve sipariş takibi. Canlı demoyu deneyin, teklif alın.',
+    faqs: [
+      { q: 'Hazır bir program yerine neden özel yazılım?', a: 'Hazır programlar herkese aynı işleyişi sunar; işletmeniz programa uymak zorunda kalır. Özel yazılımda sistem sizin çalışma şeklinize göre kurulur ve yalnızca ihtiyacınız olan özellikleri içerir.' },
+      { q: 'Randevu sistemi nasıl çalışıyor?', a: 'Müşterileriniz hizmet, uzman ve uygun saati seçerek randevu alır; siz de yönetim panelinden randevuları onaylar, saat kapatır ve günün doluluğunu görürsünüz. Örnek sistemi bu sayfadaki demo üzerinden canlı deneyebilirsiniz.' },
+      { q: 'Yazılımı telefondan da kullanabilir miyim?', a: 'Evet. Geliştirdiğimiz yazılımlar tarayıcıdan çalışır; telefon, tablet ve bilgisayarda ek kurulum gerekmeden kullanılır.' },
+      { q: 'Süre ve fiyat nasıl belirleniyor?', a: 'Önce iş süreçlerinizi dinleyip hangi ekranların ve özelliklerin gerektiğini birlikte netleştiriyoruz. Kapsam yazılı olarak belirlendikten sonra süreyi ve fiyatı içeren teklif hazırlıyoruz.' },
+    ],
   },
 };
 
@@ -349,11 +391,12 @@ export default function ProjectDetail({ forcedServiceId }: { forcedServiceId?: s
   const isMobileApp = serviceId === 'mobile-dev';
   const service = SERVICES.find(s => s.id === serviceId);
 
+  const seoInfo = SERVICE_INFO[serviceId || ''];
   useSEO({
-    title: service ? service.title : 'Hizmet Detayı',
-    description: service
+    title: seoInfo?.seoTitle ?? (service ? service.title : 'Hizmet Detayı'),
+    description: seoInfo?.seoDescription ?? (service
       ? `${service.details} Butiq Yazılım ile profesyonel ${service.title.toLocaleLowerCase('tr-TR')} hizmetleri. Proje kapsamını birlikte belirleyelim.`
-      : 'Butiq Yazılım web tasarım ve yazılım geliştirme hizmet detayları.',
+      : 'Butiq Yazılım web tasarım ve yazılım geliştirme hizmet detayları.'),
     path: `/hizmet/${serviceId}`,
     image: service?.image ? `https://butiqyazilim.com.tr${service.image}` : undefined,
   });
@@ -598,6 +641,10 @@ export default function ProjectDetail({ forcedServiceId }: { forcedServiceId?: s
                 </div>
                 <div>
                   <p className="text-[16px] leading-[1.8]" style={{ color: 'var(--color-light-secondary)' }}>{info.intro}</p>
+                  <p className="mt-4 inline-flex items-center gap-2 text-[13px] font-medium" style={{ color: 'var(--color-light-text)' }}>
+                    <span className="w-1.5 h-1.5 rounded-full shrink-0" style={{ background: 'var(--color-highlight)' }} />
+                    Türkiye'nin her yerinden müşterilerimizle online görüşmelerle çalışıyoruz.
+                  </p>
                   <div className="mt-8 grid sm:grid-cols-2 border-t border-l" style={{ borderColor: 'var(--color-light-border)' }}>
                     {info.features.map(feature => (
                       <div key={feature} className="flex items-center gap-2.5 border-b border-r px-4 py-4 text-[13px]" style={{ borderColor: 'var(--color-light-border)', color: 'var(--color-light-text)' }}>
@@ -651,6 +698,28 @@ export default function ProjectDetail({ forcedServiceId }: { forcedServiceId?: s
                   </Link>
                 </div>
               </div>
+
+              {info.faqs.length > 0 && (
+                <div className="mt-20 grid lg:grid-cols-[0.7fr_1.3fr] gap-8 lg:gap-16">
+                  <div>
+                    <div className="section-label-light mb-6">Sık sorulan sorular</div>
+                    <h2 className="font-display text-[28px] sm:text-[34px] font-bold leading-[1.08]" style={{ color: 'var(--color-light-text)', letterSpacing: '-0.035em' }}>
+                      Merak edilenler
+                    </h2>
+                  </div>
+                  <div className="border-t" style={{ borderColor: 'var(--color-light-border)' }}>
+                    {info.faqs.map(faq => (
+                      <details key={faq.q} className="group border-b" style={{ borderColor: 'var(--color-light-border)' }}>
+                        <summary className="flex cursor-pointer list-none items-center justify-between gap-5 py-5 text-[15px] font-semibold [&::-webkit-details-marker]:hidden" style={{ color: 'var(--color-light-text)' }}>
+                          {faq.q}
+                          <span className="w-7 h-7 shrink-0 border flex items-center justify-center text-[16px] leading-none transition-transform group-open:rotate-45" style={{ borderColor: 'var(--color-light-border)', borderRadius: '2px' }}>+</span>
+                        </summary>
+                        <p className="pb-6 pr-10 text-[14px] leading-[1.8]" style={{ color: 'var(--color-light-secondary)' }}>{faq.a}</p>
+                      </details>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
           </section>
         );
