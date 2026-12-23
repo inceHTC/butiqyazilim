@@ -156,7 +156,7 @@ export default function DemoRandevu() {
       {/* Başlık */}
       <div className="bg-background border-b border-border pt-28 pb-12 px-6">
         <div className="max-w-7xl mx-auto">
-          <Link to="/hizmet/ozel-yazilim" className="inline-flex items-center gap-2 text-[12px] font-mono text-secondary hover:text-primary transition-colors mb-8">
+          <Link to="/hizmet/ozel-yazilim" className="flex w-fit items-center gap-2 text-[12px] font-mono text-secondary hover:text-primary transition-colors mb-8">
             <ArrowLeft size={13} /> Özel Yazılım Geliştirme
           </Link>
           <div className="section-label mb-5">Canlı demo</div>

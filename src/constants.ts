@@ -90,6 +90,14 @@ export const PROJECTS = [
     tags: [] as string[],
     url: 'https://butiqyazilim.com.tr/demo/randevu',
   },
+  {
+    title: 'Otel Rezervasyon Sistemi (Demo)',
+    description: 'Butik oteller için rezervasyon sistemi: gecelik fiyat takvimi, oda seçimi, anlık müsaitlik ve odaların doluluğunu gösteren rezervasyon şeridi. Tarayıcıda canlı deneyebilirsiniz.',
+    serviceId: 'ozel-yazilim',
+    image: '/demo-otel.webp',
+    tags: [] as string[],
+    url: 'https://butiqyazilim.com.tr/demo/otel',
+  },
 ];
 
 
