@@ -51,12 +51,6 @@ export default function NewServices() {
             <p className="text-[18px] sm:text-[14px] leading-relaxed" style={{ color: 'var(--color-light-secondary)' }}>
               Web sitenizle birlikte logonuzu, kurumsal kimliğinizi, sosyal medya videolarınızı ve 3D ürün görsellerinizi de hazırlıyoruz.
             </p>
-            <div className="mt-5 flex items-center gap-3">
-              <img src="/oguz-kaya.webp" alt="" width={40} height={40} className="w-10 h-10 rounded-full object-cover shrink-0" loading="lazy" decoding="async" />
-              <p className="text-[13px] leading-snug" style={{ color: 'var(--color-light-secondary)' }}>
-                <span className="font-semibold" style={{ color: 'var(--color-light-text)' }}>Oğuz Kaya</span> yürütüyor<br />Görsel / Sanat Yönetmeni
-              </p>
-            </div>
           </motion.div>
         </div>
 

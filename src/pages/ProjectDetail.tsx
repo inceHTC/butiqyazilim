@@ -20,6 +20,9 @@ interface Project {
   url: string;
 }
 
+/* Henüz projesi olmayan bu hizmetlerde "Örnek projeler" bölümü boş mesajla değil, hiç gösterilmez. */
+const HIDE_EMPTY_PROJECTS = new Set(['logo-marka-kimligi', 'motion-3d-reklam-filmi']);
+
 const SERVICE_INFO: Record<string, {
   eyebrow: string;
   headline: string;
@@ -145,7 +148,6 @@ const SERVICE_INFO: Record<string, {
     priceLabel: 'Fiyatlandırma',
     priceNote: 'Yalnızca logo mu, yoksa kurumsal kimlik ve sosyal medya şablonlarıyla birlikte mi istediğinize göre teklif hazırlıyoruz.',
     seoTitle: 'Logo Tasarımı ve Kurumsal Kimlik',
-    expert: { name: 'Oğuz Kaya', role: 'Görsel / Sanat Yönetmeni', photo: '/oguz-kaya.webp', note: 'Bu hizmeti Oğuz yürütür; fikirden teslimata kadar doğrudan onunla çalışırsınız.', website: 'https://www.designeroguz.com/' },
     seoDescription: 'Logo tasarımı, renk paleti, tipografi, kurumsal kimlik, sosyal medya şablonları ve logo animasyonu. Markanız için tutarlı bir görsel dil kuralım; teklif alın.',
     faqs: [
       { q: 'Logo tasarımı süreci nasıl ilerliyor?', a: 'Önce markanızı, hedef kitlenizi ve beğendiğiniz ya da beğenmediğiniz örnekleri konuşuyoruz. Bunu bir moodboard ile netleştirdikten sonra logo önerilerini sunuyor, seçtiğiniz yön üzerinde revizyonlarla ilerliyoruz.' },
@@ -166,7 +168,6 @@ const SERVICE_INFO: Record<string, {
     priceLabel: 'Fiyatlandırma',
     priceNote: 'Video süresine, 3D modelleme ihtiyacına, adet ve format sayısına göre teklif hazırlıyoruz.',
     seoTitle: 'Motion Tasarım, 3D Ürün Filmi ve Reklam Filmi',
-    expert: { name: 'Oğuz Kaya', role: 'Görsel / Sanat Yönetmeni', photo: '/oguz-kaya.webp', note: 'Bu hizmeti Oğuz yürütür; fikirden teslimata kadar doğrudan onunla çalışırsınız.', website: 'https://www.designeroguz.com/' },
     seoDescription: 'Sosyal medya motion videoları, 3D (CGI) ürün filmi ve e-ticaret ürün görselleri, yapay zekâ destekli reklam filmi ve logo animasyonu. Konseptten teslimata; teklif alın.',
     faqs: [
       { q: '3D (CGI) ürün filmi nedir, ne zaman tercih edilir?', a: 'Ürününüzün bilgisayarda birebir 3D modelini kurup ışık, malzeme ve kamera hareketleriyle film ya da görsel olarak hazırlamaktır. Ürün henüz üretilmediyse, çekimi zor ya da pahalıysa veya gerçekte çekilemeyecek sahneler istiyorsanız tercih edilir.' },
@@ -779,7 +780,8 @@ export default function ProjectDetail({ forcedServiceId }: { forcedServiceId?: s
         );
       })()}
 
-      {/* Projects */}
+      {/* Projects — proje yokken bu hizmetlerde bölüm hiç gösterilmez */}
+      {!(HIDE_EMPTY_PROJECTS.has(serviceId || '') && !loading && allProjects.length === 0) && (
       <div style={{ backgroundColor: 'var(--color-light)' }}>
         <div className="max-w-7xl mx-auto px-6 py-20">
           <motion.div
@@ -978,6 +980,7 @@ export default function ProjectDetail({ forcedServiceId }: { forcedServiceId?: s
           )}
         </div>
       </div>
+      )}
     </div>
   );
 }
