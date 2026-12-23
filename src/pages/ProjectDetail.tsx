@@ -854,8 +854,8 @@ export default function ProjectDetail({ forcedServiceId }: { forcedServiceId?: s
                           href={project.url}
                           target="_blank"
                           rel="noreferrer"
-                          className="shrink-0 text-[11px] font-mono uppercase tracking-[0.15em] hover:opacity-60 transition-opacity mt-1"
-                          style={{ color: 'var(--color-highlight)' }}
+                          className="shrink-0 text-[11px] font-mono font-semibold uppercase tracking-[0.15em] hover:opacity-60 transition-opacity mt-1"
+                          style={{ color: '#2563EB' }}
                         >
                           Canlı Site →
                         </a>
