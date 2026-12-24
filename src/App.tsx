@@ -97,6 +97,7 @@ function AppShell() {
               <Route path="/"                     element={<Home />} />
               <Route path="/hizmetler"            element={<ServicesPage />} />
               <Route path="/hizmet/corporate"     element={<CorporatePage />} />
+              <Route path="/hizmet/motion-3d-reklam-filmi" element={<Navigate to="/hizmetler" replace />} />
               <Route path="/hizmet/:serviceId"    element={<ProjectDetail />} />
               <Route path="/admin"                element={<AdminPanel />} />
               <Route path="/gizlilik"             element={<Privacy />} />

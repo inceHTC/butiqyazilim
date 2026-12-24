@@ -5,7 +5,8 @@
   "cleanUrls": true,
   "trailingSlash": false,
   "redirects": [
-    { "source": "/urunler", "destination": "/", "permanent": true }
+    { "source": "/urunler", "destination": "/", "permanent": true },
+    { "source": "/hizmet/motion-3d-reklam-filmi", "destination": "/hizmetler", "permanent": true }
   ],
   "rewrites": [
     { "source": "/admin", "destination": "/spa.html" }
