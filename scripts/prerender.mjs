@@ -25,7 +25,6 @@ const ROUTES = [
   '/hizmet/mobile-dev',
   '/hizmet/ozel-yazilim',
   '/hizmet/logo-marka-kimligi',
-  '/hizmet/motion-3d-reklam-filmi',
   '/demo/randevu',
   '/demo/otel',
   '/demo/restoran',

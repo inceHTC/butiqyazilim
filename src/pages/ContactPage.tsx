@@ -27,7 +27,6 @@ const services = [
   'Mobil Uygulama',
   'Özel Yazılım',
   'Logo ve Marka Kimliği',
-  'Motion, 3D ve Reklam Filmi',
   'Diğer',
 ];
 

@@ -45,8 +45,7 @@ export default function Hero() {
               className="mt-5 max-w-[520px] text-[15px] leading-relaxed text-secondary sm:mt-6 md:text-[16px]"
             >
               Kurumsal siteler, e-ticaret mağazaları ve özel yazılımlar geliştiriyor;
-              logonuzu, marka kimliğinizi, sosyal medya videolarınızı ve 3D ürün
-              görsellerinizi de hazırlıyoruz.
+              logonuzu ve marka kimliğinizi de hazırlıyoruz.
             </p>
 
             <div className="mt-6 flex flex-col gap-3 sm:mt-8 sm:flex-row sm:items-center">
@@ -79,7 +78,6 @@ export default function Hero() {
               <span>E-Ticaret</span>
               <span>Özel Yazılım</span>
               <span>Logo & Marka Kimliği</span>
-              <span>Motion & 3D</span>
             </div>
           </motion.div>
 

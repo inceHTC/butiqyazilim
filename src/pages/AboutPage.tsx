@@ -41,9 +41,9 @@ const TEAM = [
   },
   {
     name: 'Oğuz Kaya',
-    role: 'Art Director',
+    role: 'Grafik Tasarımcı',
     icon: PenTool,
-    bio: 'Fikirleri görsele dönüştürür. Yapay zekâ, hareketli grafik (motion) ve 3D ile markanızın görsel kimliğini kurar, sitenize ve kampanyalarınıza taşır.',
+    bio: 'Fikirleri görsele dönüştürür. Logo, renk ve tipografiyle markanızın görsel kimliğini kurar, sitenize ve kampanyalarınıza taşır.',
     image: '',
   },
   {

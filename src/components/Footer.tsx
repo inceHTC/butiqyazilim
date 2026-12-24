@@ -143,7 +143,6 @@ export default function Footer() {
                 { label: 'Mobil Uygulama', href: '/hizmet/mobile-dev' },
                 { label: 'Özel Yazılım', href: '/hizmet/ozel-yazilim' },
                 { label: 'Logo ve Marka Kimliği', href: '/hizmet/logo-marka-kimligi' },
-                { label: 'Motion, 3D ve Reklam Filmi', href: '/hizmet/motion-3d-reklam-filmi' },
               ].map(item => (
                 <li key={item.label}>
                   <Link

@@ -31,14 +31,7 @@ const PLANS: { title: string; price: string; description: string; href: string; 
     price: 'Projeye özel',
     description: 'Logodan kurumsal kimliğe, her yerde aynı görünen tutarlı bir marka.',
     href: '/hizmet/logo-marka-kimligi',
-    features: ['Logo tasarımı ve alternatif kullanımlar', 'Renk paleti ve tipografi', 'Kurumsal kimlik (kartvizit, antetli, e-posta imzası)', 'Sosyal medya şablonları', 'Logo animasyonu', 'Marka kullanım kılavuzu'],
-  },
-  {
-    title: 'Motion, 3D ve Reklam Filmi',
-    price: 'Projeye özel',
-    description: 'Sosyal medya videoları, 3D ürün filmleri ve yapay zekâ destekli reklam filmleri.',
-    href: '/hizmet/motion-3d-reklam-filmi',
-    features: ['Sosyal medya motion videoları ve reels', 'Hareketli afiş ve kinetik tipografi', '3D (CGI) ürün filmi ve görselleri', 'Yapay zekâ destekli reklam filmi', 'Tanıtım (explainer) filmi', 'Konsept, storyboard ve sanat yönetimi'],
+    features: ['Logo tasarımı ve alternatif kullanımlar', 'Renk paleti ve tipografi', 'Kurumsal kimlik (kartvizit, antetli, e-posta imzası)', 'Sosyal medya şablonları', 'Marka kullanım kılavuzu'],
   },
 ];
 

@@ -35,19 +35,14 @@ const serviceBenefits: Record<string, string[]> = {
   'logo-marka-kimligi': [
     'Logo, renk ve tipografi',
     'Kurumsal kimlik ve sosyal medya şablonları',
-    'Logo animasyonu ve kullanım kılavuzu',
-  ],
-  'motion-3d-reklam-filmi': [
-    'Sosyal medya motion videoları',
-    '3D (CGI) ürün filmi ve görselleri',
-    'Yapay zekâ destekli reklam filmi',
+    'Marka kullanım kılavuzu',
   ],
 };
 
 export default function ServicesPage() {
   useSEO({
     title: 'Web Tasarım ve Yazılım Hizmetleri',
-    description: 'Butiq Yazılım e-ticaret, kurumsal web tasarım, kişisel web siteleri ve mobil çözümler, özel yazılım, logo ve marka kimliği, motion ve 3D reklam filmi alanlarında markaya özel hizmetler sunar.',
+    description: 'Butiq Yazılım e-ticaret, kurumsal web tasarım, kişisel web siteleri ve mobil çözümler, özel yazılım, ve logo ve marka kimliği alanlarında markaya özel hizmetler sunar.',
     path: '/hizmetler',
   });
 
