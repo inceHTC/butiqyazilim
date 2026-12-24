@@ -379,9 +379,9 @@ function MobileProjectCard({ project, onLightbox }: { project: Project; onLightb
             {project.description}
           </p>
         </div>
-        {project.url && (
+        {siteUrl(project.url) && (
           <a
-            href={project.url}
+            href={siteUrl(project.url)!}
             target="_blank"
             rel="noreferrer"
             className="shrink-0 flex items-center gap-1.5 text-[11px] font-mono uppercase tracking-[0.15em] hover:opacity-60 transition-opacity mt-1"
@@ -408,6 +408,13 @@ function MobileProjectCard({ project, onLightbox }: { project: Project; onLightb
       )}
     </div>
   );
+}
+
+/** Admin panelde "https://" olmadan girilmiş adresleri de tam adrese çevirir; boşsa null. */
+function siteUrl(url?: string): string | null {
+  const raw = (url || '').trim();
+  if (!raw || raw === '#') return null;
+  return /^https?:\/\//i.test(raw) ? raw : `https://${raw}`;
 }
 
 export default function ProjectDetail({ forcedServiceId }: { forcedServiceId?: string } = {}) {
@@ -833,13 +840,31 @@ export default function ProjectDetail({ forcedServiceId }: { forcedServiceId?: s
                       className="relative aspect-video overflow-hidden mb-5 border"
                       style={{ borderColor: 'var(--color-light-border)', borderRadius: '2px', background: 'var(--color-light-alt)' }}
                     >
-                      <img
-                        src={project.image}
-                        alt={project.title}
-                        className="w-full h-full object-cover group-hover:scale-[1.04] transition-transform duration-700 cursor-zoom-in"
-                        referrerPolicy="no-referrer"
-                        onClick={() => setSelectedImage(project.image)}
-                      />
+                      {siteUrl(project.url) ? (
+                        /* Canlı sitesi olan projede görsel siteyi yeni sekmede açar; büyütme sağ üstteki düğmede */
+                        <a
+                          href={siteUrl(project.url)!}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          aria-label={`${project.title} sitesini yeni sekmede aç`}
+                          className="block w-full h-full"
+                        >
+                          <img
+                            src={project.image}
+                            alt={project.title}
+                            className="w-full h-full object-cover group-hover:scale-[1.04] transition-transform duration-700"
+                            referrerPolicy="no-referrer"
+                          />
+                        </a>
+                      ) : (
+                        <img
+                          src={project.image}
+                          alt={project.title}
+                          className="w-full h-full object-cover group-hover:scale-[1.04] transition-transform duration-700 cursor-zoom-in"
+                          referrerPolicy="no-referrer"
+                          onClick={() => setSelectedImage(project.image)}
+                        />
+                      )}
                       <div className="absolute top-3 right-3 flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
                         <button
                           onClick={() => setSelectedImage(project.image)}
@@ -848,9 +873,9 @@ export default function ProjectDetail({ forcedServiceId }: { forcedServiceId?: s
                         >
                           <Maximize2 size={14} style={{ color: 'var(--color-light-text)' }} />
                         </button>
-                        {project.url && (
+                        {siteUrl(project.url) && (
                           <a
-                            href={project.url}
+                            href={siteUrl(project.url)!}
                             target="_blank"
                             rel="noreferrer"
                             className="w-9 h-9 bg-white/90 backdrop-blur-sm flex items-center justify-center hover:bg-white transition-colors"
@@ -889,9 +914,9 @@ export default function ProjectDetail({ forcedServiceId }: { forcedServiceId?: s
                           {project.description}
                         </p>
                       </div>
-                      {project.url && (
+                      {siteUrl(project.url) && (
                         <a
-                          href={project.url}
+                          href={siteUrl(project.url)!}
                           target="_blank"
                           rel="noreferrer"
                           className="shrink-0 text-[11px] font-mono font-semibold uppercase tracking-[0.15em] hover:opacity-60 transition-opacity mt-1"
