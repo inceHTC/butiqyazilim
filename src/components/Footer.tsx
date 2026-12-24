@@ -1,10 +1,10 @@
-import { Mail, MapPin } from 'lucide-react';
+import { Mail, MapPin, Phone } from 'lucide-react';
 import WhatsAppIcon from './WhatsAppIcon';
 import React from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { NAV_LINKS } from '../constants';
 import { Logo } from './Logo';
-import { WHATSAPP_URL } from '../lib/whatsapp';
+import { WHATSAPP_URL, PHONE_DISPLAY, PHONE_TEL } from '../lib/whatsapp';
 
 export default function Footer() {
   const navigate = useNavigate();
@@ -163,6 +163,14 @@ export default function Footer() {
               İletişim
             </h4>
             <div className="space-y-4">
+              <a
+                href={PHONE_TEL}
+                className="flex items-start gap-2.5 text-[13px] transition-colors duration-200 hover:text-primary"
+                style={{ color: 'var(--color-secondary)' }}
+              >
+                <Phone size={13} className="mt-0.5 shrink-0" />
+                {PHONE_DISPLAY}
+              </a>
               <a
                 href="mailto:butiqyazilim@gmail.com"
                 className="flex items-start gap-2.5 text-[13px] transition-colors duration-200 hover:text-primary"

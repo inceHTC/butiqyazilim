@@ -1,10 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useSEO } from '../hooks/useSEO';
 import { motion, AnimatePresence } from 'motion/react';
-import { Mail, MapPin, Send, Clock, CheckCircle2 } from 'lucide-react';
+import { Mail, MapPin, Send, Clock, CheckCircle2, Phone } from 'lucide-react';
 import { db } from '../lib/firestore';
 import { collection, addDoc, serverTimestamp } from 'firebase/firestore/lite';
-import { WHATSAPP_URL } from '../lib/whatsapp';
+import { WHATSAPP_URL, PHONE_DISPLAY, PHONE_TEL } from '../lib/whatsapp';
 
 function WhatsAppIcon({ size = 24 }: { size?: number }) {
   return (
@@ -15,6 +15,7 @@ function WhatsAppIcon({ size = 24 }: { size?: number }) {
 }
 
 const contactItems = [
+  { icon: Phone, label: 'Telefon', value: PHONE_DISPLAY, href: PHONE_TEL },
   { icon: Mail, label: 'E-Posta', value: 'butiqyazilim@gmail.com', href: 'mailto:butiqyazilim@gmail.com' },
   { icon: WhatsAppIcon, label: 'WhatsApp', value: 'WhatsApp ile yazın', href: WHATSAPP_URL },
   { icon: MapPin, label: 'Ofis', value: 'Bahçelievler, İstanbul', href: null },
